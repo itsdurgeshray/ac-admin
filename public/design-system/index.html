@@ -1,0 +1,1243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design System · Autonomic</title>
+<meta name="description" content="Tokens, type, components and patterns for the Autonomic Coaching site and the business portal.">
+<link rel="icon" href="/design-system/assets/mark.png">
+<script>if (/[?&]figma\b/.test(location.search)) document.documentElement.classList.add('figma');</script>
+<link rel="stylesheet" href="/design-system/assets/ds.css">
+<style>
+/* Documentation shell (page only; components live in assets/ds.css) */
+body { max-width: 1440px; margin: 0 auto; overflow-x: clip; }
+.doc-top { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 16px; height: 64px; padding: 0 32px; background: rgba(250, 250, 248, .92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line-2); }
+.figma .doc-top { position: relative; backdrop-filter: none; background: var(--page); }
+.doc-brand { display: flex; align-items: center; gap: 10px; font-size: 16px; line-height: 24px; font-weight: 500; }
+.doc-brand img { width: 28px; height: 28px; }
+.doc-top .grow { flex: 1; }
+.doc-jump { display: none; }
+.doc { display: grid; grid-template-columns: 256px minmax(0, 1fr); }
+.doc-nav { position: sticky; top: 64px; align-self: start; height: calc(100vh - 64px); overflow: auto; padding: 24px 16px 48px 24px; border-right: 1px solid var(--line-2); }
+.figma .doc-nav { position: static; height: auto; }
+.doc-nav .grp { padding: 16px 8px 4px; font-size: 12px; line-height: 20px; font-weight: 500; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink-3); }
+.doc-nav .grp:first-child { padding-top: 0; }
+.doc-nav a { display: block; padding: 4px 8px; border-radius: var(--r-6); font-size: 14px; line-height: 22px; color: var(--ink-2); }
+.doc-nav a:hover { color: var(--ink); background: var(--n-50); }
+.doc-nav a.on { color: var(--g-800); background: var(--g-50); font-weight: 500; }
+.doc-main { min-width: 0; padding: 0 48px 128px; }
+
+.doc-hero { padding: 64px 0 56px; border-bottom: 1px solid var(--line-2); }
+.doc-hero .t-h1 { margin-top: 16px; max-width: 14ch; }
+.doc-hero .t-16 { margin-top: 20px; max-width: 60ch; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 48px; }
+.fact { padding: 20px; border-radius: var(--r-16); background: var(--surface); border: 1px solid var(--line-2); }
+.fact b { display: block; font-size: 32px; line-height: 40px; font-weight: 500; letter-spacing: -0.02em; }
+.princ { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 48px; }
+.princ div { padding-top: 16px; border-top: 2px solid var(--g-700); }
+.princ p + p { margin-top: 4px; }
+
+.part { padding-top: 96px; }
+.part-head { padding-bottom: 32px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+.part-head .t-h2 { margin-top: 8px; }
+.part-head .t-16 { margin-top: 12px; max-width: 64ch; }
+.ex { padding-top: 56px; scroll-margin-top: 80px; }
+.ex-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 16px; }
+.ex-t { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; }
+.ex-head p { max-width: 64ch; }
+.ex-head code, .spec code, .t-14 code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; line-height: 20px; padding: 0 4px; border-radius: 4px; background: var(--n-50); color: var(--ink-2); }
+.stage { position: relative; padding: 32px; border: 1px solid var(--line-2); border-radius: var(--r-16); background: var(--surface); }
+.stage.tint { background: var(--n-25); }
+.stage.dark { background: var(--forest); border-color: transparent; color: #fff; }
+.stage.blue { background: var(--aw-grad); border-color: transparent; color: #fff; }
+.stage + .stage, .stage + .spec, .spec + .stage { margin-top: 16px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.row.top { align-items: flex-start; }
+.rows { display: flex; flex-direction: column; gap: 24px; }
+.lbl { display: block; margin-bottom: 12px; font-size: 12px; line-height: 20px; color: var(--ink-3); }
+.cols-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.cols-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.cols-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.spec { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 22px; }
+.spec th { text-align: left; font-size: 12px; line-height: 20px; font-weight: 500; color: var(--ink-3); padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); }
+.spec td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line-2); vertical-align: top; }
+.spec-wrap { overflow-x: auto; margin-top: 16px; }
+
+/* Foundations specimens */
+.ramp { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }
+.ramp + .lbl { margin-top: 24px; }
+.sw { border-radius: var(--r-12); border: 1px solid var(--line-2); overflow: hidden; background: var(--surface); }
+.sw i { display: block; height: 64px; }
+.sw div { padding: 8px 10px; }
+.sw b { display: block; font-size: 12px; line-height: 20px; font-weight: 500; }
+.sw small { display: block; font-size: 12px; line-height: 20px; color: var(--ink-3); }
+.grad { height: 96px; border-radius: var(--r-12); display: flex; align-items: flex-end; padding: 12px; color: #fff; font-size: 12px; line-height: 20px; font-weight: 500; }
+.tspec { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 24px; align-items: baseline; padding: 24px 0; border-bottom: 1px solid var(--line-2); }
+.tspec:first-child { padding-top: 0; }
+.tspec:last-child { border-bottom: 0; padding-bottom: 0; }
+.tspec .meta { font-size: 12px; line-height: 20px; color: var(--ink-3); }
+.tspec .meta b { display: block; font-size: 14px; line-height: 22px; color: var(--ink); font-weight: 500; }
+.lh-demo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.lh-demo > div { padding: 16px; border-radius: var(--r-12); background: var(--n-25); border: 1px solid var(--line-2); }
+.lh-demo .t-16 { background: repeating-linear-gradient(180deg, rgba(14, 122, 82, .06) 0 24px, transparent 24px 48px); }
+.lh-demo .relaxed.t-16 { background: repeating-linear-gradient(180deg, rgba(14, 122, 82, .06) 0 32px, transparent 32px 64px); }
+.space-row { display: grid; grid-template-columns: 72px 64px minmax(0, 1fr); align-items: center; gap: 16px; padding: 6px 0; font-size: 12px; line-height: 20px; }
+.space-row i { display: block; height: 16px; border-radius: 2px; background: var(--g-300); }
+.space-row code { color: var(--ink-3); background: none !important; padding: 0 !important; }
+.radius-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 16px; }
+.radius-grid div { display: flex; flex-direction: column; gap: 8px; font-size: 12px; line-height: 20px; color: var(--ink-3); }
+.radius-grid i { height: 80px; background: var(--g-50); border: 2px solid var(--g-300); }
+.elev { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; }
+.elev div { height: 112px; border-radius: var(--r-16); background: var(--surface); display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; font-size: 12px; line-height: 20px; color: var(--ink-3); border: 1px solid var(--line-2); }
+.elev b { color: var(--ink); font-size: 14px; line-height: 22px; font-weight: 500; }
+.bp { display: flex; flex-direction: column; gap: 16px; }
+.bp-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; align-items: center; }
+.bp-row .meta { font-size: 12px; line-height: 20px; color: var(--ink-3); }
+.bp-row .meta b { display: block; font-size: 14px; line-height: 22px; font-weight: 500; color: var(--ink); }
+.bp-cols { display: grid; gap: var(--gg); padding: 0 var(--gm); height: 56px; border-radius: var(--r-8); background: var(--n-50); }
+.bp-cols i { background: rgba(22, 157, 105, .18); border-radius: 2px; }
+.icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.icons div { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 8px 12px; border-radius: var(--r-12); font-size: 12px; line-height: 20px; color: var(--ink-3); text-align: center; word-break: break-word; }
+.icons div:hover { background: var(--n-25); color: var(--ink); }
+.icons .ico { font-size: 24px; color: var(--ink); }
+.icon-sizes { display: flex; align-items: flex-end; gap: 32px; }
+.icon-sizes div { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; line-height: 20px; color: var(--ink-3); }
+.motion { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.motion button { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: var(--r-12); border: 1px solid var(--line-2); background: var(--n-25); font-size: 12px; line-height: 20px; color: var(--ink-3); }
+.motion button b { font-size: 14px; line-height: 22px; color: var(--ink); font-weight: 500; }
+.motion .track { position: relative; height: 24px; border-radius: var(--r-full); background: var(--n-50); }
+.motion .track i { position: absolute; left: 2px; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--g-700); transition: transform var(--d) var(--ease); }
+.motion button.go .track i { transform: translateX(calc(var(--w, 200px) - 24px)); }
+
+/* Specimen helpers */
+.w-320 { width: 320px; max-width: 100%; }
+.w-360 { width: 360px; max-width: 100%; }
+.cal { width: 304px; padding: 16px; border-radius: var(--r-16); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--e-3); }
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 14px; line-height: 22px; font-weight: 500; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.cal-grid span { font-size: 12px; line-height: 20px; color: var(--ink-3); padding: 4px 0; }
+.cal-grid button { height: 36px; border-radius: var(--r-8); font-size: 14px; line-height: 22px; }
+.cal-grid button:hover { background: var(--n-50); }
+.cal-grid button.out { color: var(--n-300); }
+.cal-grid button.today { box-shadow: inset 0 0 0 1px var(--g-600); }
+.cal-grid button.sel { background: var(--g-700); color: #fff; }
+.cal-grid button.inrange { background: var(--g-50); border-radius: 0; }
+.cal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-2); }
+.overlay-box > * { min-width: 0; }
+.overlay-box { position: relative; display: grid; place-items: center; min-height: 360px; padding: 32px; border-radius: var(--r-12); background: rgba(2, 10, 29, .48); }
+.overlay-box.side { place-items: stretch end; padding: 0; min-height: 480px; overflow: hidden; }
+.chart { width: 100%; height: auto; display: block; overflow: visible; }
+.chart text { font-family: var(--font); font-size: 12px; fill: var(--ink-3); }
+.chart .grid line { stroke: var(--line-2); stroke-width: 1; }
+.chart .hit { fill: transparent; cursor: crosshair; }
+.chart-tip { position: absolute; z-index: 5; pointer-events: none; padding: 8px 12px; border-radius: var(--r-8); background: var(--n-900); color: #fff; font-size: 12px; line-height: 20px; white-space: nowrap; opacity: 0; transition: opacity var(--t-fast); }
+.chart-tip.on { opacity: 1; }
+.chart-tip b { font-weight: 500; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; line-height: 20px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 2px; border-radius: 2px; }
+.legend i.sq { height: 12px; width: 12px; border-radius: 4px; }
+.hdr-spec { display: flex; align-items: center; gap: 32px; height: 72px; padding: 0 24px; border-radius: var(--r-12); }
+.hdr-spec .logo { display: flex; align-items: center; gap: 10px; font-size: 16px; line-height: 24px; font-weight: 500; }
+.hdr-spec .logo img { width: 28px; height: 28px; }
+.hdr-spec nav { display: flex; gap: 24px; margin-left: auto; font-size: 14px; line-height: 22px; font-weight: 500; color: var(--ink-2); }
+.hdr-spec nav a[aria-current] { color: var(--ink); }
+.hdr-spec.on-dark { background: var(--forest); color: #fff; }
+.hdr-spec.on-dark nav { color: rgba(255, 255, 255, .72); }
+.hdr-spec.on-dark nav a[aria-current] { color: #fff; }
+.hdr-spec .logo { white-space: nowrap; }
+.hdr-spec.on-light { background: var(--surface); border: 1px solid var(--line-2); box-shadow: var(--e-1); }
+.vs { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; line-height: 22px; }
+.vs th, .vs td { padding: 16px; border-bottom: 1px solid var(--line-2); text-align: left; vertical-align: top; }
+.vs thead th { font-size: 16px; line-height: 24px; font-weight: 500; }
+.vs thead th .badge { margin-right: 8px; }
+.vs tbody th { width: 160px; font-weight: 500; color: var(--ink-3); }
+.vs .a { background: var(--b-25); } .vs .c { background: var(--g-50); }
+.vs thead .a { border-radius: var(--r-12) 0 0 0; } .vs thead .c { border-radius: 0 var(--r-12) 0 0; }
+
+/* Portal composition */
+.portal { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 720px; border-radius: var(--r-16); overflow: hidden; border: 1px solid var(--line); background: var(--n-25); box-shadow: var(--e-3); }
+.p-side { display: flex; flex-direction: column; gap: 16px; padding: 20px 12px; background: var(--g-950); }
+.p-side .logo { display: flex; align-items: center; gap: 10px; padding: 0 8px 8px; color: #fff; font-size: 14px; line-height: 22px; font-weight: 500; }
+.p-side .logo img { width: 24px; height: 24px; }
+.p-side .me { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 12px 8px 0; border-top: 1px solid rgba(255, 255, 255, .08); color: #fff; font-size: 14px; line-height: 22px; }
+.p-side .me small { display: block; font-size: 12px; line-height: 20px; color: rgba(255, 255, 255, .5); }
+.p-main { min-width: 0; display: flex; flex-direction: column; }
+.p-top { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 24px; background: var(--surface); border-bottom: 1px solid var(--line-2); }
+.p-top .affix { width: 320px; max-width: 100%; }
+.p-top .grow { flex: 1; }
+.p-body { padding: 24px; display: flex; flex-direction: column; gap: 24px; }
+.p-title { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.p-title h2 { margin: 4px 0 0; font-size: 32px; line-height: 40px; font-weight: 500; letter-spacing: -0.02em; }
+.p-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.p-split { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; }
+
+@media (max-width: 1100px) {
+  .doc { grid-template-columns: minmax(0, 1fr); }
+  .doc-nav { display: none; }
+  .doc-jump { display: block; width: 240px; }
+  .ramp { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+  .doc-main { padding: 0 32px 96px; }
+  .elev { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .portal { grid-template-columns: minmax(0, 1fr); }
+  .p-side { display: none; }
+  .p-split { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .facts, .princ, .cols-4, .p-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols-3 { grid-template-columns: minmax(0, 1fr); }
+  .hdr-spec nav { display: none; }
+  .hdr-spec .logo { margin-right: auto; }
+}
+@media (max-width: 640px) {
+  .doc-top { padding: 0 16px; gap: 12px; }
+  .doc-top .badge, .doc-top .btn { display: none; }
+  .doc-jump { width: auto; flex: 1; }
+  .doc-main { padding: 0 16px 80px; }
+  .doc-hero { padding: 40px 0; }
+  .facts { gap: 8px; }
+  .fact { padding: 16px; }
+  .princ { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .part { padding-top: 72px; }
+  .ex { padding-top: 40px; }
+  .stage { padding: 20px 16px; }
+  .cols-2, .lh-demo, .motion { grid-template-columns: minmax(0, 1fr); }
+  .elev { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .tspec { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .bp-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .dl { grid-template-columns: 120px minmax(0, 1fr); }
+  .p-top .affix { display: none; }
+  .p-body { padding: 16px; }
+  .p-kpis { gap: 8px; }
+  .p-kpis .kpi { padding: 16px; }
+  .hdr-spec { gap: 12px; padding: 0 16px; }
+  .hdr-spec.on-light .btn-primary { display: none; }
+  .vs thead { display: none; }
+  .vs tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 16px 0; border-bottom: 1px solid var(--line-2); }
+  .vs tbody th { grid-column: 1 / -1; width: auto; padding: 0; border: 0; }
+  .vs tbody td { padding: 12px; border: 0; border-radius: var(--r-8); }
+  .vs td::before { content: attr(data-l); display: block; font-size: 12px; line-height: 20px; font-weight: 500; color: var(--ink-3); }
+  .overlay-box { padding: 16px; }
+  .toast-stack { left: 16px; right: 16px; bottom: 16px; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="d-arrow-down" viewBox="0 0 256 256"><path d="M204.24,148.24l-72,72a6,6,0,0,1-8.48,0l-72-72a6,6,0,0,1,8.48-8.48L122,201.51V40a6,6,0,0,1,12,0V201.51l61.76-61.75a6,6,0,0,1,8.48,8.48Z"/></symbol>
+<symbol id="d-arrow-right" viewBox="0 0 256 256"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></symbol>
+<symbol id="d-arrow-up-right" viewBox="0 0 256 256"><path d="M198,64V168a6,6,0,0,1-12,0V78.48L68.24,196.24a6,6,0,0,1-8.48-8.48L177.52,70H88a6,6,0,0,1,0-12H192A6,6,0,0,1,198,64Z"/></symbol>
+<symbol id="d-arrow-up" viewBox="0 0 256 256"><path d="M204.24,116.24a6,6,0,0,1-8.48,0L134,54.49V216a6,6,0,0,1-12,0V54.49L60.24,116.24a6,6,0,0,1-8.48-8.48l72-72a6,6,0,0,1,8.48,0l72,72A6,6,0,0,1,204.24,116.24Z"/></symbol>
+<symbol id="d-arrows-down-up" viewBox="0 0 256 256"><path d="M116.24,171.76a6,6,0,0,1,0,8.48l-32,32a6,6,0,0,1-8.48,0l-32-32a6,6,0,0,1,8.48-8.48L74,193.51V48a6,6,0,0,1,12,0V193.51l21.76-21.75A6,6,0,0,1,116.24,171.76Zm96-96-32-32a6,6,0,0,0-8.48,0l-32,32a6,6,0,0,0,8.48,8.48L170,62.49V208a6,6,0,0,0,12,0V62.49l21.76,21.75a6,6,0,0,0,8.48-8.48Z"/></symbol>
+<symbol id="d-bell" viewBox="0 0 256 256"><path d="M220.07,176.94C214.41,167.2,206,139.73,206,104a78,78,0,1,0-156,0c0,35.74-8.42,63.2-14.08,72.94A14,14,0,0,0,48,198H90.48a38,38,0,0,0,75,0H208a14,14,0,0,0,12.06-21.06ZM128,218a26,26,0,0,1-25.29-20h50.58A26,26,0,0,1,128,218Zm81.71-33a1.9,1.9,0,0,1-1.7,1H48a1.9,1.9,0,0,1-1.7-1,2,2,0,0,1,0-2C53.87,170,62,139.69,62,104a66,66,0,1,1,132,0c0,35.68,8.14,65.95,15.71,79A2,2,0,0,1,209.71,185Z"/></symbol>
+<symbol id="d-calendar-blank" viewBox="0 0 256 256"><path d="M208,34H182V24a6,6,0,0,0-12,0V34H86V24a6,6,0,0,0-12,0V34H48A14,14,0,0,0,34,48V208a14,14,0,0,0,14,14H208a14,14,0,0,0,14-14V48A14,14,0,0,0,208,34ZM48,46H74V56a6,6,0,0,0,12,0V46h84V56a6,6,0,0,0,12,0V46h26a2,2,0,0,1,2,2V82H46V48A2,2,0,0,1,48,46ZM208,210H48a2,2,0,0,1-2-2V94H210V208A2,2,0,0,1,208,210Z"/></symbol>
+<symbol id="d-caret-down" viewBox="0 0 256 256"><path d="M212.24,100.24l-80,80a6,6,0,0,1-8.48,0l-80-80a6,6,0,0,1,8.48-8.48L128,167.51l75.76-75.75a6,6,0,0,1,8.48,8.48Z"/></symbol>
+<symbol id="d-caret-left" viewBox="0 0 256 256"><path d="M164.24,203.76a6,6,0,1,1-8.48,8.48l-80-80a6,6,0,0,1,0-8.48l80-80a6,6,0,0,1,8.48,8.48L88.49,128Z"/></symbol>
+<symbol id="d-caret-right" viewBox="0 0 256 256"><path d="M180.24,132.24l-80,80a6,6,0,0,1-8.48-8.48L167.51,128,91.76,52.24a6,6,0,0,1,8.48-8.48l80,80A6,6,0,0,1,180.24,132.24Z"/></symbol>
+<symbol id="d-caret-up-down" viewBox="0 0 256 256"><path d="M180.24,171.76a6,6,0,0,1,0,8.48l-48,48a6,6,0,0,1-8.48,0l-48-48a6,6,0,0,1,8.48-8.48L128,215.51l43.76-43.75A6,6,0,0,1,180.24,171.76Zm-96-87.52L128,40.49l43.76,43.75a6,6,0,0,0,8.48-8.48l-48-48a6,6,0,0,0-8.48,0l-48,48a6,6,0,0,0,8.48,8.48Z"/></symbol>
+<symbol id="d-caret-up" viewBox="0 0 256 256"><path d="M212.24,164.24a6,6,0,0,1-8.48,0L128,88.49,52.24,164.24a6,6,0,0,1-8.48-8.48l80-80a6,6,0,0,1,8.48,0l80,80A6,6,0,0,1,212.24,164.24Z"/></symbol>
+<symbol id="d-chart-line-up" viewBox="0 0 256 256"><path d="M230,208a6,6,0,0,1-6,6H32a6,6,0,0,1-6-6V48a6,6,0,0,1,12,0V161.52l53.76-53.76a6,6,0,0,1,8.48,0L128,135.51,185.52,78H160a6,6,0,0,1,0-12h40a6,6,0,0,1,6,6v40a6,6,0,0,1-12,0V86.48l-61.76,61.76a6,6,0,0,1-8.48,0L96,120.49l-58,58V202H224A6,6,0,0,1,230,208Z"/></symbol>
+<symbol id="d-chats-circle" viewBox="0 0 256 256"><path d="M229.93,186.58A78,78,0,0,0,168.16,74.42,78,78,0,1,0,26.07,138.58L18.58,164A14,14,0,0,0,36,181.42l25.46-7.49a78,78,0,0,0,26.39,7.63,78,78,0,0,0,106.77,40.37L220,229.42A14,14,0,0,0,237.42,212ZM62,161.5a6.05,6.05,0,0,0-1.69.24l-27.77,8.17a2,2,0,0,1-2.48-2.48l8.17-27.77a6.05,6.05,0,0,0-.47-4.53,66,66,0,1,1,27.08,27.08A6,6,0,0,0,62,161.5Zm155.71,26.16,8.17,27.77a2,2,0,0,1-2.48,2.48l-27.77-8.17a6.06,6.06,0,0,0-4.53.47,66,66,0,0,1-90-28.4,77.92,77.92,0,0,0,71-94.68,66,66,0,0,1,46.07,96A6.05,6.05,0,0,0,217.74,187.66Z"/></symbol>
+<symbol id="d-check-circle" viewBox="0 0 256 256"><path d="M172.24,99.76a6,6,0,0,1,0,8.48l-56,56a6,6,0,0,1-8.48,0l-24-24a6,6,0,0,1,8.48-8.48L112,151.51l51.76-51.75A6,6,0,0,1,172.24,99.76ZM230,128A102,102,0,1,1,128,26,102.12,102.12,0,0,1,230,128Zm-12,0a90,90,0,1,0-90,90A90.1,90.1,0,0,0,218,128Z"/></symbol>
+<symbol id="d-check" viewBox="0 0 256 256"><path d="M228.24,76.24l-128,128a6,6,0,0,1-8.48,0l-56-56a6,6,0,0,1,8.48-8.48L96,191.51,219.76,67.76a6,6,0,0,1,8.48,8.48Z"/></symbol>
+<symbol id="d-clipboard-text" viewBox="0 0 256 256"><path d="M166,152a6,6,0,0,1-6,6H96a6,6,0,0,1,0-12h64A6,6,0,0,1,166,152Zm-6-38H96a6,6,0,0,0,0,12h64a6,6,0,0,0,0-12Zm54-66V216a14,14,0,0,1-14,14H56a14,14,0,0,1-14-14V48A14,14,0,0,1,56,34H93.17a45.91,45.91,0,0,1,69.66,0H200A14,14,0,0,1,214,48ZM94,64v2h68V64a34,34,0,0,0-68,0ZM202,48a2,2,0,0,0-2-2H170.33A45.77,45.77,0,0,1,174,64v8a6,6,0,0,1-6,6H88a6,6,0,0,1-6-6V64a45.77,45.77,0,0,1,3.67-18H56a2,2,0,0,0-2,2V216a2,2,0,0,0,2,2H200a2,2,0,0,0,2-2Z"/></symbol>
+<symbol id="d-clock" viewBox="0 0 256 256"><path d="M128,26A102,102,0,1,0,230,128,102.12,102.12,0,0,0,128,26Zm0,192a90,90,0,1,1,90-90A90.1,90.1,0,0,1,128,218Zm62-90a6,6,0,0,1-6,6H128a6,6,0,0,1-6-6V72a6,6,0,0,1,12,0v50h50A6,6,0,0,1,190,128Z"/></symbol>
+<symbol id="d-cloud-arrow-up" viewBox="0 0 256 256"><path d="M188.24,164.24a6,6,0,0,1-8.48,0L158,142.49V208a6,6,0,0,1-12,0V142.49l-21.76,21.75a6,6,0,0,1-8.48-8.48l32-32a6,6,0,0,1,8.48,0l32,32A6,6,0,0,1,188.24,164.24ZM160,42A86.1,86.1,0,0,0,82.43,90.88,62,62,0,1,0,72,214h40a6,6,0,0,0,0-12H72a50,50,0,0,1,0-100,50.68,50.68,0,0,1,5.91.36A85.54,85.54,0,0,0,74,128a6,6,0,0,0,12,0,74,74,0,1,1,103.6,67.85,6,6,0,0,0,4.8,11A86,86,0,0,0,160,42Z"/></symbol>
+<symbol id="d-copy" viewBox="0 0 256 256"><path d="M216,34H88a6,6,0,0,0-6,6V82H40a6,6,0,0,0-6,6V216a6,6,0,0,0,6,6H168a6,6,0,0,0,6-6V174h42a6,6,0,0,0,6-6V40A6,6,0,0,0,216,34ZM162,210H46V94H162Zm48-48H174V88a6,6,0,0,0-6-6H94V46H210Z"/></symbol>
+<symbol id="d-credit-card" viewBox="0 0 256 256"><path d="M224,50H32A14,14,0,0,0,18,64V192a14,14,0,0,0,14,14H224a14,14,0,0,0,14-14V64A14,14,0,0,0,224,50ZM32,62H224a2,2,0,0,1,2,2V90H30V64A2,2,0,0,1,32,62ZM224,194H32a2,2,0,0,1-2-2V102H226v90A2,2,0,0,1,224,194Zm-18-26a6,6,0,0,1-6,6H168a6,6,0,0,1,0-12h32A6,6,0,0,1,206,168Zm-64,0a6,6,0,0,1-6,6H120a6,6,0,0,1,0-12h16A6,6,0,0,1,142,168Z"/></symbol>
+<symbol id="d-dots-three" viewBox="0 0 256 256"><path d="M138,128a10,10,0,1,1-10-10A10,10,0,0,1,138,128ZM60,118a10,10,0,1,0,10,10A10,10,0,0,0,60,118Zm136,0a10,10,0,1,0,10,10A10,10,0,0,0,196,118Z"/></symbol>
+<symbol id="d-download-simple" viewBox="0 0 256 256"><path d="M222,144v64a6,6,0,0,1-6,6H40a6,6,0,0,1-6-6V144a6,6,0,0,1,12,0v58H210V144a6,6,0,0,1,12,0Zm-98.24,4.24a6,6,0,0,0,8.48,0l40-40a6,6,0,0,0-8.48-8.48L134,129.51V32a6,6,0,0,0-12,0v97.51L92.24,99.76a6,6,0,0,0-8.48,8.48Z"/></symbol>
+<symbol id="d-envelope" viewBox="0 0 256 256"><path d="M224,50H32a6,6,0,0,0-6,6V192a14,14,0,0,0,14,14H216a14,14,0,0,0,14-14V56A6,6,0,0,0,224,50Zm-96,85.86L47.42,62H208.58ZM101.67,128,38,186.36V69.64Zm8.88,8.14L124,148.42a6,6,0,0,0,8.1,0l13.4-12.28L208.58,194H47.43ZM154.33,128,218,69.64V186.36Z"/></symbol>
+<symbol id="d-eye" viewBox="0 0 256 256"><path d="M245.48,125.57c-.34-.78-8.66-19.23-27.24-37.81C201,70.54,171.38,50,128,50S55,70.54,37.76,87.76c-18.58,18.58-26.9,37-27.24,37.81a6,6,0,0,0,0,4.88c.34.77,8.66,19.22,27.24,37.8C55,185.47,84.62,206,128,206s73-20.53,90.24-37.75c18.58-18.58,26.9-37,27.24-37.8A6,6,0,0,0,245.48,125.57ZM128,194c-31.38,0-58.78-11.42-81.45-33.93A134.77,134.77,0,0,1,22.69,128,134.56,134.56,0,0,1,46.55,95.94C69.22,73.42,96.62,62,128,62s58.78,11.42,81.45,33.94A134.56,134.56,0,0,1,233.31,128C226.94,140.21,195,194,128,194Zm0-112a46,46,0,1,0,46,46A46.06,46.06,0,0,0,128,82Zm0,80a34,34,0,1,1,34-34A34,34,0,0,1,128,162Z"/></symbol>
+<symbol id="d-file-text" viewBox="0 0 256 256"><path d="M212.24,83.76l-56-56A6,6,0,0,0,152,26H56A14,14,0,0,0,42,40V216a14,14,0,0,0,14,14H200a14,14,0,0,0,14-14V88A6,6,0,0,0,212.24,83.76ZM158,46.48,193.52,82H158ZM200,218H56a2,2,0,0,1-2-2V40a2,2,0,0,1,2-2h90V88a6,6,0,0,0,6,6h50V216A2,2,0,0,1,200,218Zm-34-82a6,6,0,0,1-6,6H96a6,6,0,0,1,0-12h64A6,6,0,0,1,166,136Zm0,32a6,6,0,0,1-6,6H96a6,6,0,0,1,0-12h64A6,6,0,0,1,166,168Z"/></symbol>
+<symbol id="d-flask" viewBox="0 0 256 256"><path d="M220,200.8,158,97.48V38h10a6,6,0,0,0,0-12H88a6,6,0,0,0,0,12H98V97.48L36,200.8A14,14,0,0,0,48,222H208a14,14,0,0,0,12-21.2ZM109.15,102.23a6,6,0,0,0,.85-3.09V38h36V99.14a6,6,0,0,0,.85,3.09l39.65,66.08c-12.41,3.16-30.86,3-55.79-9.66-16.94-8.58-33-12.8-47.83-12.64ZM209.72,209a2,2,0,0,1-1.74,1H48a2,2,0,0,1-1.71-3l29-48.41c14.89-2.08,31.68,1.55,49.94,10.79C144,178.8,159.67,182,172.42,182A67.89,67.89,0,0,0,192.89,179l16.8,28A2,2,0,0,1,209.72,209Z"/></symbol>
+<symbol id="d-funnel" viewBox="0 0 256 256"><path d="M228.77,50.34A13.8,13.8,0,0,0,216,42H40A14,14,0,0,0,29.67,65.42l.06.07L98,138.38V216a14,14,0,0,0,21.77,11.64l32-21.33A14,14,0,0,0,158,194.66V138.38l68.33-73A13.82,13.82,0,0,0,228.77,50.34Zm-11.26,6.94L147.62,131.9A6,6,0,0,0,146,136v58.66a2,2,0,0,1-.89,1.67l-32,21.33A2,2,0,0,1,110,216V136a6,6,0,0,0-1.62-4.1L38.53,57.32A2,2,0,0,1,40,54H216a1.9,1.9,0,0,1,1.83,1.19A1.86,1.86,0,0,1,217.51,57.28Z"/></symbol>
+<symbol id="d-gear" viewBox="0 0 256 256"><path d="M128,82a46,46,0,1,0,46,46A46.06,46.06,0,0,0,128,82Zm0,80a34,34,0,1,1,34-34A34,34,0,0,1,128,162ZM214,130.84c.06-1.89.06-3.79,0-5.68L229.33,106a6,6,0,0,0,1.11-5.29A105.34,105.34,0,0,0,219.76,74.9a6,6,0,0,0-4.53-3l-24.45-2.71q-1.93-2.07-4-4l-2.72-24.46a6,6,0,0,0-3-4.53,105.65,105.65,0,0,0-25.77-10.66A6,6,0,0,0,150,26.68l-19.2,15.37c-1.89-.06-3.79-.06-5.68,0L106,26.67a6,6,0,0,0-5.29-1.11A105.34,105.34,0,0,0,74.9,36.24a6,6,0,0,0-3,4.53L69.23,65.22q-2.07,1.94-4,4L40.76,72a6,6,0,0,0-4.53,3,105.65,105.65,0,0,0-10.66,25.77A6,6,0,0,0,26.68,106l15.37,19.2c-.06,1.89-.06,3.79,0,5.68L26.67,150.05a6,6,0,0,0-1.11,5.29A105.34,105.34,0,0,0,36.24,181.1a6,6,0,0,0,4.53,3l24.45,2.71q1.94,2.07,4,4L72,215.24a6,6,0,0,0,3,4.53,105.65,105.65,0,0,0,25.77,10.66,6,6,0,0,0,5.29-1.11L125.16,214c1.89.06,3.79.06,5.68,0l19.21,15.38a6,6,0,0,0,3.75,1.31,6.2,6.2,0,0,0,1.54-.2,105.34,105.34,0,0,0,25.76-10.68,6,6,0,0,0,3-4.53l2.71-24.45q2.07-1.93,4-4l24.46-2.72a6,6,0,0,0,4.53-3,105.49,105.49,0,0,0,10.66-25.77,6,6,0,0,0-1.11-5.29Zm-3.1,41.63-23.64,2.63a6,6,0,0,0-3.82,2,75.14,75.14,0,0,1-6.31,6.31,6,6,0,0,0-2,3.82l-2.63,23.63A94.28,94.28,0,0,1,155.14,218l-18.57-14.86a6,6,0,0,0-3.75-1.31h-.36a78.07,78.07,0,0,1-8.92,0,6,6,0,0,0-4.11,1.3L100.87,218a94.13,94.13,0,0,1-17.34-7.17L80.9,187.21a6,6,0,0,0-2-3.82,75.14,75.14,0,0,1-6.31-6.31,6,6,0,0,0-3.82-2l-23.63-2.63A94.28,94.28,0,0,1,38,155.14l14.86-18.57a6,6,0,0,0,1.3-4.11,78.07,78.07,0,0,1,0-8.92,6,6,0,0,0-1.3-4.11L38,100.87a94.13,94.13,0,0,1,7.17-17.34L68.79,80.9a6,6,0,0,0,3.82-2,75.14,75.14,0,0,1,6.31-6.31,6,6,0,0,0,2-3.82l2.63-23.63A94.28,94.28,0,0,1,100.86,38l18.57,14.86a6,6,0,0,0,4.11,1.3,78.07,78.07,0,0,1,8.92,0,6,6,0,0,0,4.11-1.3L155.13,38a94.13,94.13,0,0,1,17.34,7.17l2.63,23.64a6,6,0,0,0,2,3.82,75.14,75.14,0,0,1,6.31,6.31,6,6,0,0,0,3.82,2l23.63,2.63A94.28,94.28,0,0,1,218,100.86l-14.86,18.57a6,6,0,0,0-1.3,4.11,78.07,78.07,0,0,1,0,8.92,6,6,0,0,0,1.3,4.11L218,155.13A94.13,94.13,0,0,1,210.85,172.47Z"/></symbol>
+<symbol id="d-heartbeat" viewBox="0 0 256 256"><path d="M72,142H32a6,6,0,0,1,0-12H68.79L83,108.67a6,6,0,0,1,10,0l27,40.51,11-16.51a6,6,0,0,1,5-2.67h24a6,6,0,0,1,0,12H139.21L125,163.33a6,6,0,0,1-10,0L88,122.82,77,139.33A6,6,0,0,1,72,142ZM178,42c-21,0-39.26,9.47-50,25.34C117.26,51.47,99,42,78,42a60.07,60.07,0,0,0-60,60q0,1.09,0,2.19a6,6,0,0,0,12-.38c0-.6,0-1.21,0-1.81A48.05,48.05,0,0,1,78,54c20.28,0,37.31,10.83,44.45,28.27a6,6,0,0,0,11.1,0C140.69,64.83,157.72,54,178,54a48.05,48.05,0,0,1,48,48c0,55.73-81.61,105.65-98,115.11-9.84-5.66-43.09-25.82-68.16-53.16a6,6,0,1,0-8.84,8.1c30.94,33.77,72.41,56.29,74.16,57.23a6,6,0,0,0,5.68,0,334.68,334.68,0,0,0,53.06-37C219.8,161.59,238,131.2,238,102A60.07,60.07,0,0,0,178,42Z"/></symbol>
+<symbol id="d-house" viewBox="0 0 256 256"><path d="M217.9,110.1l-80-80a14,14,0,0,0-19.8,0l-80,80A13.92,13.92,0,0,0,34,120v96a6,6,0,0,0,6,6h64a6,6,0,0,0,6-6V158h36v58a6,6,0,0,0,6,6h64a6,6,0,0,0,6-6V120A13.92,13.92,0,0,0,217.9,110.1ZM210,210H158V152a6,6,0,0,0-6-6H104a6,6,0,0,0-6,6v58H46V120a2,2,0,0,1,.58-1.42l80-80a2,2,0,0,1,2.84,0l80,80A2,2,0,0,1,210,120Z"/></symbol>
+<symbol id="d-info" viewBox="0 0 256 256"><path d="M142,176a6,6,0,0,1-6,6,14,14,0,0,1-14-14V128a2,2,0,0,0-2-2,6,6,0,0,1,0-12,14,14,0,0,1,14,14v40a2,2,0,0,0,2,2A6,6,0,0,1,142,176ZM124,94a10,10,0,1,0-10-10A10,10,0,0,0,124,94Zm106,34A102,102,0,1,1,128,26,102.12,102.12,0,0,1,230,128Zm-12,0a90,90,0,1,0-90,90A90.1,90.1,0,0,0,218,128Z"/></symbol>
+<symbol id="d-leaf" viewBox="0 0 256 256"><path d="M221.45,40.19a6,6,0,0,0-5.64-5.64C140.43,30.11,80.14,52.71,54.53,95c-17.44,28.79-16.76,62.8,1.79,96.2L35.76,211.76a6,6,0,1,0,8.48,8.48L64.8,199.68c17.27,9.59,34.7,14.41,51.49,14.41A85.38,85.38,0,0,0,161,201.47C203.29,175.86,225.88,115.57,221.45,40.19Zm-66.66,151c-24.08,14.58-52.64,14.37-81.13-.39l90.59-90.59a6,6,0,0,0-8.48-8.48L65.18,182.34c-14.76-28.49-15-57-.39-81.13,22.68-37.43,76.63-57.8,145-54.95C212.59,114.58,192.22,168.54,154.79,191.21Z"/></symbol>
+<symbol id="d-lightning" viewBox="0 0 256 256"><path d="M213.84,118.63a6,6,0,0,0-3.73-4.25L150.88,92.17l15-75a6,6,0,0,0-10.27-5.27l-112,120a6,6,0,0,0,2.28,9.71l59.23,22.21-15,75a6,6,0,0,0,3.14,6.52A6.07,6.07,0,0,0,96,246a6,6,0,0,0,4.39-1.91l112-120A6,6,0,0,0,213.84,118.63ZM106,220.46l11.85-59.28a6,6,0,0,0-3.77-6.8l-55.6-20.85,91.46-98L138.12,94.82a6,6,0,0,0,3.77,6.8l55.6,20.85Z"/></symbol>
+<symbol id="d-list" viewBox="0 0 256 256"><path d="M222,128a6,6,0,0,1-6,6H40a6,6,0,0,1,0-12H216A6,6,0,0,1,222,128ZM40,70H216a6,6,0,0,0,0-12H40a6,6,0,0,0,0,12ZM216,186H40a6,6,0,0,0,0,12H216a6,6,0,0,0,0-12Z"/></symbol>
+<symbol id="d-lock-simple" viewBox="0 0 256 256"><path d="M208,82H174V56a46,46,0,0,0-92,0V82H48A14,14,0,0,0,34,96V208a14,14,0,0,0,14,14H208a14,14,0,0,0,14-14V96A14,14,0,0,0,208,82ZM94,56a34,34,0,0,1,68,0V82H94ZM210,208a2,2,0,0,1-2,2H48a2,2,0,0,1-2-2V96a2,2,0,0,1,2-2H208a2,2,0,0,1,2,2Z"/></symbol>
+<symbol id="d-magnifying-glass" viewBox="0 0 256 256"><path d="M228.24,219.76l-51.38-51.38a86.15,86.15,0,1,0-8.48,8.48l51.38,51.38a6,6,0,0,0,8.48-8.48ZM38,112a74,74,0,1,1,74,74A74.09,74.09,0,0,1,38,112Z"/></symbol>
+<symbol id="d-minus" viewBox="0 0 256 256"><path d="M222,128a6,6,0,0,1-6,6H40a6,6,0,0,1,0-12H216A6,6,0,0,1,222,128Z"/></symbol>
+<symbol id="d-moon-stars" viewBox="0 0 256 256"><path d="M238,96a6,6,0,0,1-6,6H214v18a6,6,0,0,1-12,0V102H184a6,6,0,0,1,0-12h18V72a6,6,0,0,1,12,0V90h18A6,6,0,0,1,238,96ZM144,54h10V64a6,6,0,0,0,12,0V54h10a6,6,0,0,0,0-12H166V32a6,6,0,0,0-12,0V42H144a6,6,0,0,0,0,12Zm71.25,100.28a6,6,0,0,1,1.07,6A94,94,0,1,1,95.76,39.68a6,6,0,0,1,7.94,6.79A90.11,90.11,0,0,0,192,154a90.9,90.9,0,0,0,17.53-1.7A6,6,0,0,1,215.25,154.28Zm-14.37,11.34q-4.42.38-8.88.38A102.12,102.12,0,0,1,90,64q0-4.45.38-8.88a82,82,0,1,0,110.5,110.5Z"/></symbol>
+<symbol id="d-pencil-simple" viewBox="0 0 256 256"><path d="M225.9,74.78,181.21,30.09a14,14,0,0,0-19.8,0L38.1,153.41a13.94,13.94,0,0,0-4.1,9.9V208a14,14,0,0,0,14,14H92.69a13.94,13.94,0,0,0,9.9-4.1L225.9,94.58a14,14,0,0,0,0-19.8ZM94.1,209.41a2,2,0,0,1-1.41.59H48a2,2,0,0,1-2-2V163.31a2,2,0,0,1,.59-1.41L136,72.48,183.51,120ZM217.41,86.1,192,111.51,144.49,64,169.9,38.58a2,2,0,0,1,2.83,0l44.68,44.69a2,2,0,0,1,0,2.83Z"/></symbol>
+<symbol id="d-plus" viewBox="0 0 256 256"><path d="M222,128a6,6,0,0,1-6,6H134v82a6,6,0,0,1-12,0V134H40a6,6,0,0,1,0-12h82V40a6,6,0,0,1,12,0v82h82A6,6,0,0,1,222,128Z"/></symbol>
+<symbol id="d-question" viewBox="0 0 256 256"><path d="M138,180a10,10,0,1,1-10-10A10,10,0,0,1,138,180ZM128,74c-21,0-38,15.25-38,34v4a6,6,0,0,0,12,0v-4c0-12.13,11.66-22,26-22s26,9.87,26,22-11.66,22-26,22a6,6,0,0,0-6,6v8a6,6,0,0,0,12,0v-2.42c18.11-2.58,32-16.66,32-33.58C166,89.25,149,74,128,74Zm102,54A102,102,0,1,1,128,26,102.12,102.12,0,0,1,230,128Zm-12,0a90,90,0,1,0-90,90A90.1,90.1,0,0,0,218,128Z"/></symbol>
+<symbol id="d-sign-out" viewBox="0 0 256 256"><path d="M118,216a6,6,0,0,1-6,6H48a6,6,0,0,1-6-6V40a6,6,0,0,1,6-6h64a6,6,0,0,1,0,12H54V210h58A6,6,0,0,1,118,216Zm110.24-92.24-40-40a6,6,0,0,0-8.48,8.48L209.51,122H112a6,6,0,0,0,0,12h97.51l-29.75,29.76a6,6,0,1,0,8.48,8.48l40-40A6,6,0,0,0,228.24,123.76Z"/></symbol>
+<symbol id="d-sliders-horizontal" viewBox="0 0 256 256"><path d="M40,86H74.6a30,30,0,0,0,58.8,0H216a6,6,0,0,0,0-12H133.4a30,30,0,0,0-58.8,0H40a6,6,0,0,0,0,12Zm64-24A18,18,0,1,1,86,80,18,18,0,0,1,104,62ZM216,170H197.4a30,30,0,0,0-58.8,0H40a6,6,0,0,0,0,12h98.6a30,30,0,0,0,58.8,0H216a6,6,0,0,0,0-12Zm-48,24a18,18,0,1,1,18-18A18,18,0,0,1,168,194Z"/></symbol>
+<symbol id="d-squares-four" viewBox="0 0 256 256"><path d="M104,42H56A14,14,0,0,0,42,56v48a14,14,0,0,0,14,14h48a14,14,0,0,0,14-14V56A14,14,0,0,0,104,42Zm2,62a2,2,0,0,1-2,2H56a2,2,0,0,1-2-2V56a2,2,0,0,1,2-2h48a2,2,0,0,1,2,2Zm94-62H152a14,14,0,0,0-14,14v48a14,14,0,0,0,14,14h48a14,14,0,0,0,14-14V56A14,14,0,0,0,200,42Zm2,62a2,2,0,0,1-2,2H152a2,2,0,0,1-2-2V56a2,2,0,0,1,2-2h48a2,2,0,0,1,2,2Zm-98,34H56a14,14,0,0,0-14,14v48a14,14,0,0,0,14,14h48a14,14,0,0,0,14-14V152A14,14,0,0,0,104,138Zm2,62a2,2,0,0,1-2,2H56a2,2,0,0,1-2-2V152a2,2,0,0,1,2-2h48a2,2,0,0,1,2,2Zm94-62H152a14,14,0,0,0-14,14v48a14,14,0,0,0,14,14h48a14,14,0,0,0,14-14V152A14,14,0,0,0,200,138Zm2,62a2,2,0,0,1-2,2H152a2,2,0,0,1-2-2V152a2,2,0,0,1,2-2h48a2,2,0,0,1,2,2Z"/></symbol>
+<symbol id="d-stethoscope" viewBox="0 0 256 256"><path d="M218,160a10,10,0,1,1-10-10A10,10,0,0,1,218,160Zm-4.35,37.58A46.05,46.05,0,0,1,168,238H144a46.06,46.06,0,0,1-46-46V149.71A62,62,0,0,1,42,88V40a6,6,0,0,1,6-6H72a6,6,0,0,1,0,12H54V88a50,50,0,0,0,50,50h.67c27.2-.36,49.33-23.16,49.33-50.83V46H136a6,6,0,0,1,0-12h24a6,6,0,0,1,6,6V87.17c0,32.43-24.68,59.44-56,62.52V192a34,34,0,0,0,34,34h24a34.05,34.05,0,0,0,33.56-28.56,38,38,0,1,1,12.09.14ZM234,160a26,26,0,1,0-26,26A26,26,0,0,0,234,160Z"/></symbol>
+<symbol id="d-trash" viewBox="0 0 256 256"><path d="M216,50H174V40a22,22,0,0,0-22-22H104A22,22,0,0,0,82,40V50H40a6,6,0,0,0,0,12H50V208a14,14,0,0,0,14,14H192a14,14,0,0,0,14-14V62h10a6,6,0,0,0,0-12ZM94,40a10,10,0,0,1,10-10h48a10,10,0,0,1,10,10V50H94ZM194,208a2,2,0,0,1-2,2H64a2,2,0,0,1-2-2V62H194ZM110,104v64a6,6,0,0,1-12,0V104a6,6,0,0,1,12,0Zm48,0v64a6,6,0,0,1-12,0V104a6,6,0,0,1,12,0Z"/></symbol>
+<symbol id="d-upload-simple" viewBox="0 0 256 256"><path d="M222,144v64a6,6,0,0,1-6,6H40a6,6,0,0,1-6-6V144a6,6,0,0,1,12,0v58H210V144a6,6,0,0,1,12,0ZM92.24,76.24,122,46.49V144a6,6,0,0,0,12,0V46.49l29.76,29.75a6,6,0,0,0,8.48-8.48l-40-40a6,6,0,0,0-8.48,0l-40,40a6,6,0,0,0,8.48,8.48Z"/></symbol>
+<symbol id="d-user" viewBox="0 0 256 256"><path d="M229.19,213c-15.81-27.32-40.63-46.49-69.47-54.62a70,70,0,1,0-63.44,0C67.44,166.5,42.62,185.67,26.81,213a6,6,0,1,0,10.38,6C56.4,185.81,90.34,166,128,166s71.6,19.81,90.81,53a6,6,0,1,0,10.38-6ZM70,96a58,58,0,1,1,58,58A58.07,58.07,0,0,1,70,96Z"/></symbol>
+<symbol id="d-users" viewBox="0 0 256 256"><path d="M112.6,158.43a58,58,0,1,0-57.2,0A93.83,93.83,0,0,0,5.21,196.72a6,6,0,0,0,10.05,6.56,82,82,0,0,1,137.48,0,6,6,0,0,0,10-6.56A93.83,93.83,0,0,0,112.6,158.43ZM38,108a46,46,0,1,1,46,46A46.06,46.06,0,0,1,38,108Zm211,97a6,6,0,0,1-8.3-1.74A81.8,81.8,0,0,0,172,166a6,6,0,0,1,0-12,46,46,0,1,0-17.08-88.73,6,6,0,1,1-4.46-11.14,58,58,0,0,1,50.14,104.3,93.83,93.83,0,0,1,50.19,38.29A6,6,0,0,1,249,205Z"/></symbol>
+<symbol id="d-warning-circle" viewBox="0 0 256 256"><path d="M128,26A102,102,0,1,0,230,128,102.12,102.12,0,0,0,128,26Zm0,192a90,90,0,1,1,90-90A90.1,90.1,0,0,1,128,218Zm-6-82V80a6,6,0,0,1,12,0v56a6,6,0,0,1-12,0Zm16,36a10,10,0,1,1-10-10A10,10,0,0,1,138,172Z"/></symbol>
+<symbol id="d-warning" viewBox="0 0 256 256"><path d="M235.07,189.09,147.61,37.22h0a22.75,22.75,0,0,0-39.22,0L20.93,189.09a21.53,21.53,0,0,0,0,21.72A22.35,22.35,0,0,0,40.55,222h174.9a22.35,22.35,0,0,0,19.6-11.19A21.53,21.53,0,0,0,235.07,189.09ZM224.66,204.8a10.46,10.46,0,0,1-9.21,5.2H40.55a10.46,10.46,0,0,1-9.21-5.2,9.51,9.51,0,0,1,0-9.72L118.79,43.21a10.75,10.75,0,0,1,18.42,0l87.46,151.87A9.51,9.51,0,0,1,224.66,204.8ZM122,144V104a6,6,0,0,1,12,0v40a6,6,0,0,1-12,0Zm16,36a10,10,0,1,1-10-10A10,10,0,0,1,138,180Z"/></symbol>
+<symbol id="d-x-circle" viewBox="0 0 256 256"><path d="M164.24,100.24,136.48,128l27.76,27.76a6,6,0,1,1-8.48,8.48L128,136.48l-27.76,27.76a6,6,0,0,1-8.48-8.48L119.52,128,91.76,100.24a6,6,0,0,1,8.48-8.48L128,119.52l27.76-27.76a6,6,0,0,1,8.48,8.48ZM230,128A102,102,0,1,1,128,26,102.12,102.12,0,0,1,230,128Zm-12,0a90,90,0,1,0-90,90A90.1,90.1,0,0,0,218,128Z"/></symbol>
+<symbol id="d-x" viewBox="0 0 256 256"><path d="M204.24,195.76a6,6,0,1,1-8.48,8.48L128,136.49,60.24,204.24a6,6,0,0,1-8.48-8.48L119.51,128,51.76,60.24a6,6,0,0,1,8.48-8.48L128,119.51l67.76-67.75a6,6,0,0,1,8.48,8.48L136.49,128Z"/></symbol>
+</svg>
+
+<header class="doc-top">
+  <a class="doc-brand" href="/"><img src="/design-system/assets/mark.png" alt="">Autonomic</a>
+  <span class="badge outline">Design System 1.0</span>
+  <span class="grow"></span>
+  <select class="select input-sm doc-jump" id="jump" aria-label="Jump to section"></select>
+  <a class="btn btn-secondary btn-sm" href="/">View website <svg class="ico" aria-hidden="true"><use href="#d-arrow-up-right"/></svg></a>
+</header>
+
+<div class="doc">
+<nav class="doc-nav" id="docNav" aria-label="Design system contents">
+  <div class="grp">Foundations</div>
+  <a href="#overview">Overview</a><a href="#color">Color</a><a href="#type">Typography</a><a href="#spacing">Spacing and sizing</a><a href="#radius">Radius</a><a href="#elevation">Elevation</a><a href="#grid">Grid and breakpoints</a><a href="#icons">Iconography</a><a href="#motion">Motion</a>
+  <div class="grp">Actions</div>
+  <a href="#buttons">Buttons</a><a href="#icon-buttons">Icon buttons and groups</a><a href="#links">Links</a>
+  <div class="grp">Forms</div>
+  <a href="#inputs">Text inputs</a><a href="#select">Select and search</a><a href="#choice">Checkbox and radio</a><a href="#toggles">Toggles</a><a href="#segmented">Segmented control</a><a href="#slider">Slider</a><a href="#date">Date picker</a><a href="#upload">File upload</a><a href="#form">Form layout</a>
+  <div class="grp">Data display</div>
+  <a href="#badges">Badges and status</a><a href="#chips">Chips</a><a href="#avatars">Avatars</a><a href="#cards">Cards and KPIs</a><a href="#tables">Tables</a><a href="#lists">Lists</a><a href="#timeline">Timeline</a><a href="#progress">Progress</a><a href="#charts">Charts</a><a href="#loading">Loading and empty</a>
+  <div class="grp">Feedback and overlays</div>
+  <a href="#alerts">Alerts and banners</a><a href="#toasts">Toasts</a><a href="#tooltips">Tooltips and popovers</a><a href="#menus">Menus</a><a href="#modals">Modals</a><a href="#drawers">Drawers</a>
+  <div class="grp">Navigation</div>
+  <a href="#header">Site header</a><a href="#sidebar">Portal sidebar</a><a href="#tabs">Tabs</a><a href="#breadcrumbs">Breadcrumbs and pagination</a><a href="#steppers">Steppers</a><a href="#accordion">Accordion</a>
+  <div class="grp">Patterns</div>
+  <a href="#brand">Brand devices</a><a href="#compare">Comparison table</a><a href="#dashboard">Portal dashboard</a>
+</nav>
+
+<main class="doc-main">
+
+<!-- ============ OVERVIEW ============ -->
+<section class="doc-hero ex" id="overview">
+  <h3 class="t-h3">Autonomic design system</h3>
+  <h1 class="t-h1">One calm system for the site and the portal</h1>
+  <p class="t-16 c-2">Tokens, type and components behind Autonomic Coaching and Autonomic Wellness, built so the business management portal can grow from the same parts. Every size and space is a multiple of 2px, and every line height is the font size plus 8 or plus 16.</p>
+  <div class="facts">
+    <div class="fact"><b class="num">2px</b><span class="t-14 c-2">Base unit for all spacing and sizing</span></div>
+    <div class="fact"><b class="num">9</b><span class="t-14 c-2">Type roles: H1, H2, H3 eyebrow, page title, title, lead and three body sizes</span></div>
+    <div class="fact"><b class="num">40+</b><span class="t-14 c-2">Components from buttons to data tables</span></div>
+    <div class="fact"><b class="num">1</b><span class="t-14 c-2">Stylesheet: <code>assets/ds.css</code></span></div>
+  </div>
+  <div class="princ">
+    <div><p class="t-16 w-500">Calm before clever</p><p class="t-14 c-2">Hairlines over boxes, generous space, one idea per block.</p></div>
+    <div><p class="t-16 w-500">Clinical clarity</p><p class="t-14 c-2">Plain labels, clear states, numbers set in tabular figures.</p></div>
+    <div><p class="t-16 w-500">One accent per view</p><p class="t-14 c-2">Green leads, purple supports, as in the Autonomic Coaching logo. Never both as primary.</p></div>
+    <div><p class="t-16 w-500">Status is never color alone</p><p class="t-14 c-2">Every state carries an icon or a label with its color.</p></div>
+  </div>
+</section>
+
+<!-- ============ FOUNDATIONS ============ -->
+<section class="part">
+  <div class="part-head"><h3 class="t-h3">Foundations</h3><h2 class="t-h2">The rules everything is built on</h2><p class="t-16 c-2">Color, type, space, shape, depth, layout, icons and motion. Components only ever use these tokens.</p></div>
+
+  <div class="ex" id="color">
+    <div class="ex-head"><h4 class="ex-t">Color</h4><p class="t-14 c-2">Green is the Coaching primary. Purple, from the logo butterfly, is the secondary. No yellow, sand or gold; orange appears only as the warning state.</p></div>
+    <div class="stage">
+      <span class="lbl">Green, primary</span><div class="ramp" data-ramp="g"></div>
+      <span class="lbl">Purple, secondary</span><div class="ramp" data-ramp="b"></div>
+      <span class="lbl">Neutral</span><div class="ramp" data-ramp="n"></div>
+      <span class="lbl">Semantic</span><div class="ramp" data-ramp="s"></div>
+      <span class="lbl">Gradients</span>
+      <div class="cols-4">
+        <div class="grad" style="background: var(--cta)">--cta, primary button</div>
+        <div class="grad" style="background: var(--forest)">--forest, dark sections</div>
+        <div class="grad" style="background: var(--aw-grad)">--aw-grad, Wellness</div>
+        <div class="grad" style="background: var(--cta-blue)">--cta-blue, secondary purple button</div>
+      </div>
+    </div>
+    <div class="spec-wrap"><table class="spec">
+      <thead><tr><th>Role token</th><th>Value</th><th>Use</th></tr></thead>
+      <tbody>
+        <tr><td><code>--page</code></td><td>n-25 #fafaf8</td><td>Page background</td></tr>
+        <tr><td><code>--surface</code></td><td>#ffffff</td><td>Cards, inputs, tables, menus</td></tr>
+        <tr><td><code>--surface-2</code></td><td>n-50 #f1f3f2</td><td>Wells, table headers, disabled fields</td></tr>
+        <tr><td><code>--ink</code> / <code>--ink-2</code> / <code>--ink-3</code></td><td>n-900 / n-600 / n-400</td><td>Headings and values / body copy / meta, placeholders</td></tr>
+        <tr><td><code>--line</code> / <code>--line-2</code> / <code>--line-strong</code></td><td>Ink at 10% / 6% / 18%</td><td>Dividers / quiet dividers / input borders</td></tr>
+        <tr><td><code>--accent</code></td><td>g-700 #0e7a52</td><td>Links, eyebrows, selected states, focus ring at 40%</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="ex" id="type">
+    <div class="ex-head"><h4 class="ex-t">Typography</h4><p class="t-14 c-2">Aeonik in two weights, 400 and 500. Nine roles only. Line height is size + 8 for UI and headings, size + 16 for long reading.</p></div>
+    <div class="stage">
+      <div class="tspec"><div class="meta"><b>H1</b>64 / 72, 400, −3%</div><p class="t-h1">Feel like yourself again</p></div>
+      <div class="tspec"><div class="meta"><b>H2</b>48 / 56, 500, −2.5%</div><p class="t-h2">Why do I still feel unwell?</p></div>
+      <div class="tspec"><div class="meta"><b>H3, eyebrow</b>12 / 20, 500, caps, +1.2px</div><p class="t-h3">How it works</p></div>
+      <div class="tspec"><div class="meta"><b>Title</b>20 / 28, 500, −1%. 18 / 26 on phones</div><p class="t-title">Card, question and list titles</p></div>
+      <div class="tspec"><div class="meta"><b>Page title</b>32 / 40, 400, −2%. App screens: sign-in, onboarding, account</div><p class="t-page">Set up your profile</p></div>
+      <div class="tspec"><div class="meta"><b>Lead</b>20 / 28, 400, −1%. 18 / 26 on phones</div><p class="t-lead">The opening paragraph under a section heading, one per section.</p></div>
+      <div class="tspec"><div class="meta"><b>Body 16</b>16 / 24, 400 and 500</div><p class="t-16">Coaching is private and by application. Each application is reviewed before a call is booked.</p></div>
+      <div class="tspec"><div class="meta"><b>Body 14</b>14 / 22, 400 and 500</div><p class="t-14">Labels, table cells, buttons, form fields and secondary copy.</p></div>
+      <div class="tspec"><div class="meta"><b>Body 12</b>12 / 20, 400 and 500</div><p class="t-12">Helper text, captions, table headers, badges and timestamps.</p></div>
+    </div>
+    <div class="stage tint">
+      <span class="lbl">Line height rule: size + 8 (default) and size + 16 (relaxed, long-form reading)</span>
+      <div class="lh-demo">
+        <div><p class="t-12 c-3" style="margin-bottom: 8px">16 / 24, default</p><p class="t-16">Your energy, sleep, focus or body composition is changing in ways you didn’t expect, even though the routines that used to work are still in place.</p></div>
+        <div><p class="t-12 c-3" style="margin-bottom: 8px">16 / 32, relaxed</p><p class="t-16 relaxed">Your energy, sleep, focus or body composition is changing in ways you didn’t expect, even though the routines that used to work are still in place.</p></div>
+      </div>
+    </div>
+    <div class="spec-wrap"><table class="spec">
+      <thead><tr><th>Role</th><th>Class</th><th>Desktop</th><th>Tablet 768</th><th>Phone 375</th><th>Relaxed</th></tr></thead>
+      <tbody>
+        <tr><td>H1</td><td><code>.t-h1</code></td><td>64 / 72</td><td>56 / 64</td><td>40 / 48</td><td>64 / 80</td></tr>
+        <tr><td>H2</td><td><code>.t-h2</code></td><td>48 / 56</td><td>40 / 48</td><td>32 / 40</td><td>48 / 64</td></tr>
+        <tr><td>H3, eyebrow</td><td><code>.t-h3</code></td><td>12 / 20</td><td>12 / 20</td><td>12 / 20</td><td>12 / 28</td></tr>
+        <tr><td>Body 16</td><td><code>.t-16</code></td><td>16 / 24</td><td>16 / 24</td><td>16 / 24</td><td>16 / 32</td></tr>
+        <tr><td>Body 14</td><td><code>.t-14</code></td><td>14 / 22</td><td>14 / 22</td><td>14 / 22</td><td>14 / 30</td></tr>
+        <tr><td>Body 12</td><td><code>.t-12</code></td><td>12 / 20</td><td>12 / 20</td><td>12 / 20</td><td>12 / 28</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="ex" id="spacing">
+    <div class="ex-head"><h4 class="ex-t">Spacing and sizing</h4><p class="t-14 c-2">A 2px base. Padding, gaps, margins, control heights and icon sizes all come from this scale. Hairline borders stay 1px.</p></div>
+    <div class="cols-2">
+      <div class="stage" id="spaceScale"></div>
+      <div class="stage">
+        <span class="lbl">Control heights</span>
+        <div class="row" style="align-items: flex-end">
+          <div><button class="btn btn-secondary btn-sm">32 sm</button></div>
+          <div><button class="btn btn-secondary">40 md</button></div>
+          <div><button class="btn btn-secondary btn-lg">48 lg</button></div>
+          <div><button class="btn btn-secondary btn-xl">52 xl</button></div>
+        </div>
+        <div class="spec-wrap"><table class="spec">
+          <thead><tr><th>Size</th><th>Height</th><th>Use</th></tr></thead>
+          <tbody>
+            <tr><td>sm</td><td>32</td><td>Dense portal toolbars, table actions, filters</td></tr>
+            <tr><td>md</td><td>40</td><td>Default for portal forms and buttons</td></tr>
+            <tr><td>lg</td><td>48</td><td>Marketing forms and key actions</td></tr>
+            <tr><td>xl</td><td>52</td><td>Hero calls to action on the website</td></tr>
+          </tbody>
+        </table></div>
+        <span class="lbl" style="margin-top: 24px">Common recipes</span>
+        <table class="spec"><tbody>
+          <tr><td>Card padding</td><td>24, or 16 on phones</td></tr>
+          <tr><td>Stack gap, form fields</td><td>16</td></tr>
+          <tr><td>Label to field</td><td>6</td></tr>
+          <tr><td>Eyebrow to heading</td><td>8 to 16</td></tr>
+          <tr><td>Section padding</td><td>136 desktop, 104 tablet, 80 phone</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <div class="ex" id="radius">
+    <div class="ex-head"><h4 class="ex-t">Radius</h4><p class="t-14 c-2">Small parts get small radii. Containers get 16, media and feature panels 24.</p></div>
+    <div class="stage"><div class="radius-grid" id="radiusGrid"></div></div>
+  </div>
+
+  <div class="ex" id="elevation">
+    <div class="ex-head"><h4 class="ex-t">Elevation</h4><p class="t-14 c-2">Depth is quiet. Most surfaces sit on e-1; only overlays rise to e-3 and e-4.</p></div>
+    <div class="stage tint"><div class="elev">
+      <div style="box-shadow: var(--e-0)"><b>e-0</b>Flat, inside cards</div>
+      <div style="box-shadow: var(--e-1)"><b>e-1</b>Cards, buttons</div>
+      <div style="box-shadow: var(--e-2)"><b>e-2</b>Hover, raised cards</div>
+      <div style="box-shadow: var(--e-3)"><b>e-3</b>Menus, popovers</div>
+      <div style="box-shadow: var(--e-4)"><b>e-4</b>Modals, toasts</div>
+    </div></div>
+  </div>
+
+  <div class="ex" id="grid">
+    <div class="ex-head"><h4 class="ex-t">Grid and breakpoints</h4><p class="t-14 c-2">Pages never exceed 1440. Designs are checked at 1440, 1024, 768 and 375. The portal uses a 256 sidebar with a fluid 12 column content area.</p></div>
+    <div class="stage bp">
+      <div class="bp-row"><div class="meta"><b>Desktop 1440</b>12 col, 24 gutter, 80 margin</div><div class="bp-cols" style="--gg: 6px; --gm: 20px; grid-template-columns: repeat(12, 1fr)"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="bp-row"><div class="meta"><b>Laptop 1024</b>12 col, 20 gutter, 40 margin</div><div class="bp-cols" style="--gg: 6px; --gm: 12px; grid-template-columns: repeat(12, 1fr); max-width: 72%"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="bp-row"><div class="meta"><b>Tablet 768</b>8 col, 16 gutter, 32 margin</div><div class="bp-cols" style="--gg: 6px; --gm: 10px; grid-template-columns: repeat(8, 1fr); max-width: 54%"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="bp-row"><div class="meta"><b>Phone 375</b>4 col, 16 gutter, 16 margin</div><div class="bp-cols" style="--gg: 6px; --gm: 6px; grid-template-columns: repeat(4, 1fr); max-width: 26%"><i></i><i></i><i></i><i></i></div></div>
+    </div>
+  </div>
+
+  <div class="ex" id="icons">
+    <div class="ex-head"><h4 class="ex-t">Iconography</h4><p class="t-14 c-2">Phosphor, light weight, inline SVG so Figma imports real vectors. Use the conventional icon for each action.</p></div>
+    <div class="stage">
+      <div class="icon-sizes">
+        <div><svg class="ico" style="font-size: 12px" aria-hidden="true"><use href="#d-heartbeat"/></svg>12</div><div><svg class="ico" style="font-size: 16px" aria-hidden="true"><use href="#d-heartbeat"/></svg>16</div><div><svg class="ico" style="font-size: 20px" aria-hidden="true"><use href="#d-heartbeat"/></svg>20</div><div><svg class="ico" style="font-size: 24px" aria-hidden="true"><use href="#d-heartbeat"/></svg>24</div><div><svg class="ico" style="font-size: 32px" aria-hidden="true"><use href="#d-heartbeat"/></svg>32</div>
+      </div>
+    </div>
+    <div class="stage"><div class="icons" id="iconGrid"></div></div>
+  </div>
+
+  <div class="ex" id="motion">
+    <div class="ex-head"><h4 class="ex-t">Motion</h4><p class="t-14 c-2">Short and soft. One easing curve, three durations. Motion is switched off for reduced motion and in Figma mode.</p></div>
+    <div class="stage"><div class="motion" id="motionDemo">
+      <button type="button" style="--d: 120ms"><b>Fast, 120ms</b>Hover, press, toggles<span class="track"><i></i></span></button>
+      <button type="button" style="--d: 200ms"><b>Base, 200ms</b>State and color changes<span class="track"><i></i></span></button>
+      <button type="button" style="--d: 320ms"><b>Slow, 320ms</b>Enter and exit of overlays<span class="track"><i></i></span></button>
+    </div><p class="t-12 c-3" style="margin-top: 12px">Easing <code>cubic-bezier(.21, .47, .32, .98)</code>. Click a card to play.</p></div>
+  </div>
+</section>
+
+<!-- ============ ACTIONS ============ -->
+<section class="part">
+  <div class="part-head"><h3 class="t-h3">Actions</h3><h2 class="t-h2">Buttons and links</h2><p class="t-16 c-2">One primary action per view. Labels are verbs, set in sentence case.</p></div>
+
+  <div class="ex" id="buttons">
+    <div class="ex-head"><h4 class="ex-t">Buttons</h4><p class="t-14 c-2"><code>.btn</code> plus a variant and an optional size.</p></div>
+    <div class="stage rows">
+      <div><span class="lbl">Variants</span><div class="row">
+        <button class="btn btn-primary">Request Coaching <svg class="ico" aria-hidden="true"><use href="#d-arrow-right"/></svg></button>
+        <button class="btn btn-secondary">Secondary</button>
+        <button class="btn btn-tertiary">Tertiary</button>
+        <button class="btn btn-ghost">Ghost</button>
+        <button class="btn btn-blue">Start Assessment <svg class="ico" aria-hidden="true"><use href="#d-arrow-up-right"/></svg></button>
+        <button class="btn btn-danger"><svg class="ico" aria-hidden="true"><use href="#d-trash"/></svg>Delete</button>
+        <button class="btn btn-danger-soft">Cancel session</button>
+      </div></div>
+      <div><span class="lbl">Sizes: sm 32, md 40, lg 48, xl 52</span><div class="row">
+        <button class="btn btn-primary btn-sm">Small</button>
+        <button class="btn btn-primary">Medium</button>
+        <button class="btn btn-primary btn-lg">Large</button>
+        <button class="btn btn-primary btn-xl">Extra large</button>
+        <button class="btn btn-secondary btn-pill btn-lg">Pill</button>
+      </div></div>
+      <div><span class="lbl">States</span><div class="row">
+        <button class="btn btn-primary">Default</button>
+        <button class="btn btn-primary" style="box-shadow: 0 10px 24px -10px rgba(14, 122, 82, .7)">Hover</button>
+        <button class="btn btn-primary" style="outline: 2px solid var(--focus); outline-offset: 2px">Focus</button>
+        <button class="btn btn-primary is-loading"><span class="spin"></span>Saving</button>
+        <button class="btn btn-primary" disabled>Disabled</button>
+      </div></div>
+    </div>
+    <div class="stage dark"><span class="lbl" style="color: rgba(255,255,255,.6)">On dark</span><div class="row">
+      <button class="btn btn-primary">Request Coaching</button>
+      <button class="btn btn-on-dark">Watch the story <svg class="ico" aria-hidden="true"><use href="#d-arrow-right"/></svg></button>
+      <button class="btn btn-secondary btn-pill">Read the book</button>
+    </div></div>
+  </div>
+
+  <div class="ex" id="icon-buttons">
+    <div class="ex-head"><h4 class="ex-t">Icon buttons and groups</h4><p class="t-14 c-2">Square, same heights as buttons. Every icon button has an <code>aria-label</code> and a tooltip.</p></div>
+    <div class="stage rows">
+      <div class="row">
+        <span class="tip-host"><button class="btn btn-secondary btn-icon btn-sm" aria-label="Edit"><svg class="ico" aria-hidden="true"><use href="#d-pencil-simple"/></svg></button><span class="tip">Edit</span></span>
+        <span class="tip-host"><button class="btn btn-secondary btn-icon" aria-label="Download"><svg class="ico" aria-hidden="true"><use href="#d-download-simple"/></svg></button><span class="tip">Download</span></span>
+        <span class="tip-host"><button class="btn btn-secondary btn-icon btn-lg" aria-label="Settings"><svg class="ico" aria-hidden="true"><use href="#d-gear"/></svg></button><span class="tip">Settings</span></span>
+        <button class="btn btn-ghost btn-icon" aria-label="More"><svg class="ico" aria-hidden="true"><use href="#d-dots-three"/></svg></button>
+        <button class="btn btn-primary btn-icon" aria-label="Add"><svg class="ico" aria-hidden="true"><use href="#d-plus"/></svg></button>
+        <button class="btn btn-danger-soft btn-icon" aria-label="Delete"><svg class="ico" aria-hidden="true"><use href="#d-trash"/></svg></button>
+      </div>
+      <div class="row">
+        <div class="btn-group"><button class="btn btn-secondary">Day</button><button class="btn btn-secondary">Week</button><button class="btn btn-secondary">Month</button></div>
+        <div class="btn-group"><button class="btn btn-secondary btn-icon" aria-label="Previous"><svg class="ico" aria-hidden="true"><use href="#d-caret-left"/></svg></button><button class="btn btn-secondary">Today</button><button class="btn btn-secondary btn-icon" aria-label="Next"><svg class="ico" aria-hidden="true"><use href="#d-caret-right"/></svg></button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ex" id="links">
+    <div class="ex-head"><h4 class="ex-t">Links</h4><p class="t-14 c-2">Underlined at 35% and solid on hover. Use the arrow-up-right icon only for links that leave the site.</p></div>
+    <div class="stage row">
+      <a class="link" href="#links">Read the full story</a>
+      <a class="link ink" href="#links">See how coaching works <svg class="ico" aria-hidden="true"><use href="#d-arrow-right"/></svg></a>
+      <a class="link" href="#links">Visit Autonomic Wellness <svg class="ico" aria-hidden="true"><use href="#d-arrow-up-right"/></svg></a>
+      <p class="t-14 c-2">Inline: questions are answered in the <a class="link" href="#links">Help centre</a>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FORMS ============ -->
+<section class="part">
+  <div class="part-head"><h3 class="t-h3">Forms</h3><h2 class="t-h2">Inputs and controls</h2><p class="t-16 c-2">Labels sit above fields. Errors say what to do next, in plain words, below the field.</p></div>
+
+  <div class="ex" id="inputs">
+    <div class="ex-head"><h4 class="ex-t">Text inputs</h4><p class="t-14 c-2"><code>.field</code> wraps a label, a control and helper or error text.</p></div>
+    <div class="stage cols-3">
+      <div class="field"><label for="f1">Full name</label><input class="input" id="f1" placeholder="Your name"><span class="f-help">As it appears on your ID.</span></div>
+      <div class="field"><label for="f2">Email</label><input class="input is-focus" id="f2" value="alex@example.com"><span class="f-help">Focus</span></div>
+      <div class="field"><label for="f3">Phone</label><input class="input is-error" id="f3" value="0412"><span class="f-error"><svg class="ico" aria-hidden="true"><use href="#d-warning-circle"/></svg>Please add a valid phone number.</span></div>
+      <div class="field"><label for="f4">Client ID</label><input class="input" id="f4" value="AC-20418" disabled><span class="f-help">Disabled</span></div>
+      <div class="field"><label for="f5">Fee</label><div class="addon"><span class="pre">USD</span><input class="input num" id="f5" value="1,200.00"></div></div>
+      <div class="field"><label for="f6">Website</label><div class="addon"><span class="pre">https://</span><input class="input" id="f6" placeholder="example.com"></div></div>
+      <div class="field"><label for="f7">Small</label><input class="input input-sm" id="f7" placeholder="32px"></div>
+      <div class="field"><label for="f8">Medium</label><input class="input" id="f8" placeholder="40px"></div>
+      <div class="field"><label for="f9">Large</label><input class="input input-lg" id="f9" placeholder="48px"></div>
+    </div>
+    <div class="stage cols-2">
+      <div class="field"><label for="f10">What you’ve tried <span class="opt">(optional)</span></label><textarea class="textarea" id="f10" placeholder="Supplements, diets, tests..."></textarea><span class="f-help">0 / 500</span></div>
+      <div class="field"><label for="f11">Main health concern</label><textarea class="textarea is-error" id="f11"></textarea><span class="f-error"><svg class="ico" aria-hidden="true"><use href="#d-warning-circle"/></svg>Please tell us your main health concern.</span></div>
+    </div>
+  </div>
+
+  <div class="ex" id="select">
+    <div class="ex-head"><h4 class="ex-t">Select and search</h4><p class="t-14 c-2">Native select for short lists. Search fields show the keyboard shortcut when one exists.</p></div>
+    <div class="stage cols-3">
+      <div class="field"><label for="s1">Program</label><select class="select" id="s1"><option>Autonomic Coaching</option><option>Autonomic Wellness</option><option>Concierge</option></select></div>
+      <div class="field"><label for="s2">Coach</label><select class="select" id="s2" disabled><option>Justin Maguire</option></select></div>
+      <div class="field"><label for="s3">Search clients</label><div class="affix"><svg class="ico" aria-hidden="true"><use href="#d-magnifying-glass"/></svg><input class="input" id="s3" placeholder="Name, email or ID"><span class="kbd">/</span></div></div>
+    </div>
+  </div>
+
+  <div class="ex" id="choice">
+    <div class="ex-head"><h4 class="ex-t">Checkbox and radio</h4><p class="t-14 c-2">18px controls with a 22px label. Use cards when each option needs a description.</p></div>
+    <div class="stage cols-3">
+      <div class="rows" style="gap: 12px">
+        <label class="check"><input type="checkbox" checked>Checked</label>
+        <label class="check"><input type="checkbox">Unchecked</label>
+        <label class="check"><input type="checkbox" id="indet">Indeterminate</label>
+        <label class="check"><input type="checkbox" disabled>Disabled</label>
+        <label class="check"><input type="checkbox"><span>Email me reminders<small>One day before each session.</small></span></label>
+      </div>
+      <div class="rows" style="gap: 12px">
+        <label class="check"><input type="radio" name="r1" checked>Online</label>
+        <label class="check"><input type="radio" name="r1">In person</label>
+        <label class="check"><input type="radio" name="r1">Phone</label>
+        <label class="check"><input type="radio" name="r1" disabled>Unavailable</label>
+      </div>
+      <div class="rows" style="gap: 8px">
+        <label class="check-card"><span class="check"><input type="radio" name="r2" checked></span><span><b class="t-14 w-500">One‑to‑one coaching</b><span class="t-12 c-3" style="display: block">Weekly sessions over months</span></span></label>
+        <label class="check-card"><span class="check"><input type="radio" name="r2"></span><span><b class="t-14 w-500">Single consultation</b><span class="t-12 c-3" style="display: block">One doctor consultation</span></span></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="ex" id="toggles">
+    <div class="ex-head"><h4 class="ex-t">Toggles</h4><p class="t-14 c-2">For settings that apply at once. If a change needs saving, use a checkbox instead.</p></div>
+    <div class="stage cols-2">
+      <div class="rows" style="gap: 16px">
+        <div class="row"><label class="toggle"><input type="checkbox" checked>On</label><label class="toggle"><input type="checkbox">Off</label><label class="toggle"><input type="checkbox" checked disabled>Disabled</label></div>
+        <div class="row"><label class="toggle lg"><input type="checkbox" checked>Large, 44 × 24</label></div>
+      </div>
+      <ul class="list">
+        <li><span class="grow"><b class="t-14 w-500" style="display: block">Session reminders</b><span class="t-12 c-3">Email and SMS, 24 hours before</span></span><label class="toggle"><input type="checkbox" checked aria-label="Session reminders"></label></li>
+        <li><span class="grow"><b class="t-14 w-500" style="display: block">Weekly summary</b><span class="t-12 c-3">Every Monday at 8:00</span></span><label class="toggle"><input type="checkbox" aria-label="Weekly summary"></label></li>
+        <li><span class="grow"><b class="t-14 w-500" style="display: block">Share logs with coach</b><span class="t-12 c-3">Sleep, food and mood</span></span><label class="toggle"><input type="checkbox" checked aria-label="Share logs"></label></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="ex" id="segmented">
+    <div class="ex-head"><h4 class="ex-t">Segmented control</h4><p class="t-14 c-2">Switch views of the same data. Two to five options.</p></div>
+    <div class="stage row">
+      <div class="seg" data-seg><button aria-pressed="true">Week</button><button aria-pressed="false">Month</button><button aria-pressed="false">Quarter</button><button aria-pressed="false">Year</button></div>
+      <div class="seg" data-seg><button aria-pressed="false">List</button><button aria-pressed="true">Board</button></div>
+    </div>
+  </div>
+
+  <div class="ex" id="slider">
+    <div class="ex-head"><h4 class="ex-t">Slider</h4><p class="t-14 c-2">For self ratings and ranges. Always show the current value.</p></div>
+    <div class="stage cols-2">
+      <div class="field"><label for="rg1" style="display: flex; justify-content: space-between">Energy today <span class="num c-g" id="rgv">6 / 10</span></label><input class="range" id="rg1" type="range" min="0" max="10" value="6"><span class="f-help" style="display: flex; justify-content: space-between"><span>Exhausted</span><span>Full of energy</span></span></div>
+      <div class="field"><label for="rg2">Sleep quality</label><input class="range" id="rg2" type="range" min="0" max="100" value="30" style="--v: 30%"></div>
+    </div>
+  </div>
+
+  <div class="ex" id="date">
+    <div class="ex-head"><h4 class="ex-t">Date picker</h4><p class="t-14 c-2">A field opens a calendar. Weeks start on Monday. Today has a ring; the selection is filled.</p></div>
+    <div class="stage row top">
+      <div class="field w-320"><label for="dp">Next session</label><div class="affix"><svg class="ico" aria-hidden="true"><use href="#d-calendar-blank"/></svg><input class="input" id="dp" readonly></div></div>
+      <div class="cal" id="cal">
+        <div class="cal-head"><button class="btn btn-ghost btn-icon btn-sm" data-m="-1" aria-label="Previous month"><svg class="ico" aria-hidden="true"><use href="#d-caret-left"/></svg></button><span id="calT"></span><button class="btn btn-ghost btn-icon btn-sm" data-m="1" aria-label="Next month"><svg class="ico" aria-hidden="true"><use href="#d-caret-right"/></svg></button></div>
+        <div class="cal-grid" id="calG"></div>
+        <div class="cal-foot"><button class="btn btn-ghost btn-sm" id="calToday">Today</button><button class="btn btn-primary btn-sm">Apply</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ex" id="upload">
+    <div class="ex-head"><h4 class="ex-t">File upload</h4><p class="t-14 c-2">Drag and drop or browse. Show each file with its size and progress.</p></div>
+    <div class="stage cols-2">
+      <label class="drop" id="drop"><span class="ico-tile lg"><svg class="ico" aria-hidden="true"><use href="#d-cloud-arrow-up"/></svg></span><span class="t-14 w-500">Drop lab results here or <span class="link">browse</span></span><span class="t-12 c-3">PDF, JPG or PNG up to 20 MB</span><input type="file" hidden></label>
+      <div class="rows" style="gap: 8px">
+        <div class="file-row"><span class="ico-tile sm"><svg class="ico" aria-hidden="true"><use href="#d-file-text"/></svg></span><div class="grow"><b class="t-14 w-500" style="display: block">Bloodwork_Oct.pdf</b><div class="bar sm" style="margin-top: 6px"><i style="width: 64%"></i></div></div><span class="t-12 c-3 num">64%</span></div>
+        <div class="file-row"><span class="ico-tile sm"><svg class="ico" aria-hidden="true"><use href="#d-file-text"/></svg></span><div class="grow"><b class="t-14 w-500" style="display: block">Hormone_panel.pdf</b><span class="t-12 c-3">2.4 MB · Uploaded</span></div><span class="badge success"><svg class="ico" aria-hidden="true"><use href="#d-check"/></svg>Done</span></div>
+        <div class="file-row" style="border-color: var(--danger-line)"><span class="ico-tile sm" style="background: var(--danger-bg); color: var(--danger)"><svg class="ico" aria-hidden="true"><use href="#d-file-text"/></svg></span><div class="grow"><b class="t-14 w-500" style="display: block">Scan.heic</b><span class="t-12" style="color: var(--danger)">This file type is not supported.</span></div><button class="btn btn-ghost btn-icon btn-sm" aria-label="Remove"><svg class="ico" aria-hidden="true"><use href="#d-x"/></svg></button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ex" id="form">
+    <div class="ex-head"><h4 class="ex-t">Form layout</h4><p class="t-14 c-2">One column on phones, two on wider screens. Actions sit bottom right; the primary is last.</p></div>
+    <div class="stage tint">
+      <form class="card" style="max-width: 720px" novalidate onsubmit="return false">
+        <div class="card-head"><div><p class="t-16 w-500">New client</p><p class="t-12 c-3">Details are visible to the care team only.</p></div><span class="badge info">Draft</span></div>
+        <div class="card-pad cols-2" style="gap: 16px">
+          <div class="field"><label for="n1">First name</label><input class="input" id="n1" value="Alex"></div>
+          <div class="field"><label for="n2">Last name</label><input class="input" id="n2" value="Morgan"></div>
+          <div class="field"><label for="n3">Email</label><div class="affix"><svg class="ico" aria-hidden="true"><use href="#d-envelope"/></svg><input class="input" id="n3" placeholder="name@example.com"></div></div>
+          <div class="field"><label for="n4">Program</label><select class="select" id="n4"><option>Autonomic Coaching</option><option>Autonomic Wellness</option></select></div>
+          <div class="field" style="grid-column: 1 / -1"><label for="n5">Notes</label><textarea class="textarea" id="n5"></textarea></div>
+          <label class="check" style="grid-column: 1 / -1"><input type="checkbox" checked>Send the welcome email now</label>
+        </div>
+        <div class="card-foot"><button class="btn btn-ghost" type="button">Cancel</button><button class="btn btn-primary" type="submit">Create client</button></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DATA DISPLAY ============ -->
+<section class="part">
+  <div class="part-head"><h3 class="t-h3">Data display</h3><h2 class="t-h2">Showing people and numbers</h2><p class="t-16 c-2">Built for the portal: dense where it helps, always readable, numbers in tabular figures.</p></div>
+
+  <div class="ex" id="badges">
+    <div class="ex-head"><h4 class="ex-t">Badges and status</h4><p class="t-14 c-2">24px high. Status badges pair color with a dot or icon and a word.</p></div>
+    <div class="stage rows">
+      <div class="row"><span class="badge success"><i class="dot"></i>Active</span><span class="badge info"><i class="dot"></i>Onboarding</span><span class="badge warning"><i class="dot"></i>Payment due</span><span class="badge danger"><i class="dot"></i>Overdue</span><span class="badge"><i class="dot"></i>Paused</span></div>
+      <div class="row"><span class="badge success"><svg class="ico" aria-hidden="true"><use href="#d-check-circle"/></svg>Paid</span><span class="badge warning"><svg class="ico" aria-hidden="true"><use href="#d-clock"/></svg>Pending</span><span class="badge danger"><svg class="ico" aria-hidden="true"><use href="#d-x-circle"/></svg>Failed</span><span class="badge solid">New</span><span class="badge outline">Draft</span><span class="badge info pill">Wellness</span><span class="badge success pill">Coaching</span></div>
+      <div class="row"><span class="count">3</span><span class="count danger">12</span><span class="tip-host"><button class="btn btn-secondary btn-icon" aria-label="Notifications"><svg class="ico" aria-hidden="true"><use href="#d-bell"/></svg></button><span class="count danger" style="position: absolute; top: -6px; right: -6px">4</span></span></div>
+    </div>
+  </div>
+
+  <div class="ex" id="chips">
+    <div class="ex-head"><h4 class="ex-t">Chips</h4><p class="t-14 c-2">Filters toggle on click. Input chips can be removed.</p></div>
+    <div class="stage rows">
+      <div class="row" data-chips><button class="chip" aria-pressed="true">All</button><button class="chip" aria-pressed="false">Hormones</button><button class="chip" aria-pressed="false">Sleep</button><button class="chip" aria-pressed="false">Nutrition</button><button class="chip" aria-pressed="false">Stress</button></div>
+      <div class="row"><span class="chip"><svg class="ico" aria-hidden="true"><use href="#d-moon-stars"/></svg>Sleep<button class="x" aria-label="Remove sleep"><svg class="ico" aria-hidden="true"><use href="#d-x"/></svg></button></span><span class="chip"><svg class="ico" aria-hidden="true"><use href="#d-lightning"/></svg>Energy<button class="x" aria-label="Remove energy"><svg class="ico" aria-hidden="true"><use href="#d-x"/></svg></button></span><span class="chip soft"><svg class="ico" aria-hidden="true"><use href="#d-leaf"/></svg>Coaching</span><span class="chip blue"><svg class="ico" aria-hidden="true"><use href="#d-stethoscope"/></svg>Wellness</span></div>
+    </div>
+  </div>
+
+  <div class="ex" id="avatars">
+    <div class="ex-head"><h4 class="ex-t">Avatars</h4><p class="t-14 c-2">Photo first, initials as the fallback. Green for clients, purple for clinicians.</p></div>
+    <div class="stage row">
+      <span class="avatar xs">AM</span><span class="avatar sm">AM</span><span class="avatar">AM</span><span class="avatar lg"><img src="/design-system/assets/justin.png" alt="Justin Maguire"></span><span class="avatar xl"><img src="/design-system/assets/justin.png" alt=""></span>
+      <span class="avatar-wrap"><span class="avatar lg blue">DR</span><i class="presence"></i></span>
+      <span class="stack"><span class="avatar sm"><img src="/design-system/assets/justin.png" alt=""></span><span class="avatar sm blue">BN</span><span class="avatar sm">SK</span><span class="avatar sm" style="background: var(--n-50); color: var(--ink-2)">+5</span></span>
+    </div>
+  </div>
+
+  <div class="ex" id="cards">
+    <div class="ex-head"><h4 class="ex-t">Cards and KPIs</h4><p class="t-14 c-2">Cards hold one subject. KPI cards show a label, a value and the change.</p></div>
+    <div class="stage tint rows">
+      <div class="cols-4" id="kpis"></div>
+      <div class="cols-3">
+        <article class="card"><div class="card-pad rows" style="gap: 12px"><span class="ico-tile"><svg class="ico" aria-hidden="true"><use href="#d-heartbeat"/></svg></span><p class="t-16 w-500">Weekly check‑in</p><p class="t-14 c-2">Review your log with Justin and set one change for the week ahead.</p><a class="link" href="#cards">Open check‑in <svg class="ico" aria-hidden="true"><use href="#d-arrow-right"/></svg></a></div></article>
+        <article class="card"><div class="card-head"><p class="t-14 w-500">Alex Morgan</p><span class="badge success"><i class="dot"></i>Active</span></div><div class="card-pad" style="padding-top: 8px; padding-bottom: 8px"><dl class="dl"><dt>Program</dt><dd>Coaching</dd><dt>Week</dt><dd class="num">6 of 24</dd><dt>Next</dt><dd>Thu, 10:00</dd></dl></div></article>
+        <article class="card raised" style="overflow: hidden"><div style="height: 120px; background: var(--forest)"></div><div class="card-pad rows" style="gap: 8px"><span class="t-h3">Guide</span><p class="t-16 w-500">Reading your hormone panel</p><p class="t-12 c-3">8 min read</p></div></article>
+      </div>
+    </div>
+  </div>
+
+  <div class="ex" id="tables">
+    <div class="ex-head"><h4 class="ex-t">Tables</h4><p class="t-14 c-2">Toolbar, sortable headers, row selection with bulk actions, status, row menu and pagination. Try sorting and selecting.</p></div>
+    <div class="table-wrap">
+      <div class="table-bar">
+        <div class="affix" style="width: 280px; max-width: 100%"><svg class="ico" aria-hidden="true"><use href="#d-magnifying-glass"/></svg><input class="input input-sm" id="tq" placeholder="Search clients"></div>
+        <div class="seg" data-seg id="tfilter"><button aria-pressed="true" data-f="">All</button><button aria-pressed="false" data-f="Active">Active</button><button aria-pressed="false" data-f="Overdue">Overdue</button></div>
+        <span class="grow"></span>
+        <button class="btn btn-secondary btn-sm"><svg class="ico" aria-hidden="true"><use href="#d-funnel"/></svg>Filters</button>
+        <button class="btn btn-secondary btn-sm"><svg class="ico" aria-hidden="true"><use href="#d-download-simple"/></svg>Export</button>
+        <button class="btn btn-primary btn-sm"><svg class="ico" aria-hidden="true"><use href="#d-plus"/></svg>Add client</button>
+      </div>
+      <div class="bulk" id="bulk"><span id="bulkN">0 selected</span><span style="flex: 1"></span><button class="btn btn-ghost btn-sm"><svg class="ico" aria-hidden="true"><use href="#d-envelope"/></svg>Email</button><button class="btn btn-ghost btn-sm"><svg class="ico" aria-hidden="true"><use href="#d-download-simple"/></svg>Export</button><button class="btn btn-ghost btn-sm"><svg class="ico" aria-hidden="true"><use href="#d-trash"/></svg>Archive</button></div>
+      <table class="table" id="clients">
+        <thead><tr>
+          <th class="w0"><label class="check"><input type="checkbox" id="selAll" aria-label="Select all"></label></th>
+          <th><button class="th-sort" data-k="name">Client <svg class="ico" aria-hidden="true"><use href="#d-caret-up-down"/></svg></button></th>
+          <th><button class="th-sort" data-k="prog">Program <svg class="ico" aria-hidden="true"><use href="#d-caret-up-down"/></svg></button></th>
+          <th><button class="th-sort" data-k="status">Status <svg class="ico" aria-hidden="true"><use href="#d-caret-up-down"/></svg></button></th>
+          <th><button class="th-sort" data-k="next">Next session <svg class="ico" aria-hidden="true"><use href="#d-caret-up-down"/></svg></button></th>
+          <th class="r"><button class="th-sort" data-k="bal">Balance <svg class="ico" aria-hidden="true"><use href="#d-caret-up-down"/></svg></button></th>
+          <th class="w0"><span class="sr">Actions</span></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="table-foot"><span id="tcount"></span><div class="pager"><button aria-label="Previous page"><svg class="ico" aria-hidden="true"><use href="#d-caret-left"/></svg></button><button aria-current="page">1</button><button>2</button><button>3</button><span class="gap">…</span><button>12</button><button aria-label="Next page"><svg class="ico" aria-hidden="true"><use href="#d-caret-right"/></svg></button></div></div>
+    </div>
+    <div class="stage" style="margin-top: 16px"><span class="lbl">Compact and striped, 40px rows</span>
+      <div class="table-wrap"><table class="table compact striped"><thead><tr><th>Invoice</th><th>Date</th><th>Status</th><th class="r">Amount</th></tr></thead><tbody>
+        <tr><td class="num">INV‑1042</td><td>3 Nov 2026</td><td><span class="badge success"><svg class="ico" aria-hidden="true"><use href="#d-check-circle"/></svg>Paid</span></td><td class="r num">$1,200.00</td></tr>
+        <tr><td class="num">INV‑1041</td><td>27 Oct 2026</td><td><span class="badge warning"><svg class="ico" aria-hidden="true"><use href="#d-clock"/></svg>Pending</span></td><td class="r num">$450.00</td></tr>
+        <tr><td class="num">INV‑1040</td><td>20 Oct 2026</td><td><span class="badge danger"><svg class="ico" aria-hidden="true"><use href="#d-x-circle"/></svg>Failed</span></td><td class="r num">$450.00</td></tr>
+        <tr><td class="num">INV‑1039</td><td>13 Oct 2026</td><td><span class="badge success"><svg class="ico" aria-hidden="true"><use href="#d-check-circle"/></svg>Paid</span></td><td class="r num">$1,200.00</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+
+  <div class="ex" id="lists">
+    <div class="ex-head"><h4 class="ex-t">Lists</h4><p class="t-14 c-2">Hairline rows with a leading avatar or icon and a trailing value or action.</p></div>
+    <div class="stage cols-2">
+      <ul class="list">
+        <li><span class="avatar sm">AM</span><span class="grow"><b class="t-14 w-500" style="display: block">Alex Morgan</b><span class="t-12 c-3">Logged sleep and food</span></span><span class="t-12 c-3">2m</span></li>
+        <li><span class="avatar sm blue">BN</span><span class="grow"><b class="t-14 w-500" style="display: block">Dr. B. Ngoie</b><span class="t-12 c-3">Reviewed hormone panel</span></span><span class="t-12 c-3">1h</span></li>
+        <li><span class="avatar sm">SK</span><span class="grow"><b class="t-14 w-500" style="display: block">Sam Kerr</b><span class="t-12 c-3">Booked a session</span></span><span class="t-12 c-3">3h</span></li>
+      </ul>
+      <dl class="dl"><dt>Client ID</dt><dd class="num">AC‑20418</dd><dt>Program</dt><dd>Autonomic Coaching</dd><dt>Coach</dt><dd>Justin Maguire</dd><dt>Started</dt><dd>22 Sep 2026</dd><dt>Status</dt><dd><span class="badge success"><i class="dot"></i>Active</span></dd></dl>
+    </div>
+  </div>
+
+  <div class="ex" id="timeline">
+    <div class="ex-head"><h4 class="ex-t">Timeline</h4><p class="t-14 c-2">One node per event, newest last. Filled nodes are done.</p></div>
+    <div class="stage">
+      <ol class="tline w-360">
+        <li class="done"><i class="node"></i><p class="t-14 w-500">Assessment completed</p><p class="t-12 c-3">2 Nov 2026</p></li>
+        <li class="done"><i class="node"></i><p class="t-14 w-500">Reviewed by doctor and scientist</p><p class="t-12 c-3">5 Nov 2026</p></li>
+        <li><i class="node"></i><p class="t-14 w-500">Consultation</p><p class="t-12 c-3">Thu 19 Nov, 10:00 · Online</p></li>
+        <li><i class="node" style="border-color: var(--n-200)"></i><p class="t-14 w-500 c-3">Recommendations</p></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="ex" id="progress">
+    <div class="ex-head"><h4 class="ex-t">Progress</h4><p class="t-14 c-2">Bars for tasks, rings for a single headline percentage, spinners for unknown waits.</p></div>
+    <div class="stage cols-3">
+      <div class="rows" style="gap: 16px">
+        <div><div class="row t-12" style="justify-content: space-between; margin-bottom: 6px"><span class="w-500">Program</span><span class="c-3 num">6 of 24 weeks</span></div><div class="bar"><i style="width: 25%"></i></div></div>
+        <div><div class="row t-12" style="justify-content: space-between; margin-bottom: 6px"><span class="w-500">Profile</span><span class="c-3 num">80%</span></div><div class="bar blue"><i style="width: 80%"></i></div></div>
+        <div><div class="row t-12" style="justify-content: space-between; margin-bottom: 6px"><span class="w-500">Storage</span><span class="c-3 num">92%</span></div><div class="bar warning"><i style="width: 92%"></i></div></div>
+      </div>
+      <div class="row"><div class="ring" style="--p: 72" data-label="72%"></div><div><p class="t-14 w-500">Log streak</p><p class="t-12 c-3">18 of 25 days</p></div></div>
+      <div class="row"><span class="spin c-g"></span><span class="spin lg c-g"></span><button class="btn btn-secondary is-loading"><span class="spin"></span>Loading</button></div>
+    </div>
+  </div>
+
+  <div class="ex" id="charts">
+    <div class="ex-head"><h4 class="ex-t">Charts</h4><p class="t-14 c-2">Thin marks, one axis, quiet grid. Series colors in fixed order: green, blue, teal. Hover for values.</p></div>
+    <div class="cols-2">
+      <div class="card card-pad" style="position: relative">
+        <div class="row" style="justify-content: space-between; margin-bottom: 16px"><div><p class="t-14 w-500">Sessions per week</p><p class="t-12 c-3">Last 8 weeks</p></div></div>
+        <svg class="chart" id="barChart" viewBox="0 0 480 220" role="img" aria-label="Bar chart of sessions per week"></svg>
+        <div class="chart-tip" id="barTip"></div>
+      </div>
+      <div class="card card-pad" style="position: relative">
+        <div class="row" style="justify-content: space-between; margin-bottom: 16px"><div><p class="t-14 w-500">Revenue by program</p><p class="t-12 c-3">Thousands of dollars, 2026</p></div><div class="legend"><span><i style="background: #0e7a52"></i>Coaching</span><span><i style="background: #6236a0"></i>Wellness</span></div></div>
+        <svg class="chart" id="lineChart" viewBox="0 0 480 220" role="img" aria-label="Line chart of revenue by program"></svg>
+        <div class="chart-tip" id="lineTip"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ex" id="loading">
+    <div class="ex-head"><h4 class="ex-t">Loading and empty states</h4><p class="t-14 c-2">Skeletons match the shape of what loads. Empty states explain why and offer the next step.</p></div>
+    <div class="cols-2">
+      <div class="card card-pad rows" style="gap: 16px">
+        <div class="row" style="flex-wrap: nowrap"><span class="skel" style="width: 40px; height: 40px; border-radius: 50%"></span><div style="flex: 1"><div class="skel" style="height: 14px; width: 40%"></div><div class="skel" style="height: 12px; width: 64%; margin-top: 8px"></div></div></div>
+        <div class="skel" style="height: 12px"></div><div class="skel" style="height: 12px; width: 88%"></div><div class="skel" style="height: 120px; border-radius: 12px"></div>
+      </div>
+      <div class="card empty"><span class="ico-tile lg"><svg class="ico" aria-hidden="true"><use href="#d-calendar-blank"/></svg></span><p class="t-16 w-500">No sessions booked</p><p class="t-14 c-2">When a client books a session it will appear here.</p><button class="btn btn-primary btn-sm"><svg class="ico" aria-hidden="true"><use href="#d-plus"/></svg>Book a session</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEEDBACK ============ -->
+<section class="part">
+  <div class="part-head"><h3 class="t-h3">Feedback and overlays</h3><h2 class="t-h2">Telling people what happened</h2><p class="t-16 c-2">Inline alerts for the page, toasts for actions, dialogs only when a decision is needed.</p></div>
+
+  <div class="ex" id="alerts">
+    <div class="ex-head"><h4 class="ex-t">Alerts and banners</h4><p class="t-14 c-2">Four tones, each with its own icon. Orange is the warning tone and appears nowhere else.</p></div>
+    <div class="stage cols-2">
+      <div class="alert success"><svg class="ico" aria-hidden="true"><use href="#d-check-circle"/></svg><div class="grow"><b>Results uploaded</b><p>Your coach will review them before Thursday.</p></div></div>
+      <div class="alert info"><svg class="ico" aria-hidden="true"><use href="#d-info"/></svg><div class="grow"><b>Consultation is online</b><p>You meet the doctor online. A link arrives by email.</p></div></div>
+      <div class="alert warning"><svg class="ico" aria-hidden="true"><use href="#d-warning"/></svg><div class="grow"><b>Payment due in 3 days</b><p>Update your card to keep sessions booked.</p><div class="acts"><a class="link" href="#alerts" style="color: var(--warning)">Update card</a></div></div></div>
+      <div class="alert danger"><svg class="ico" aria-hidden="true"><use href="#d-warning-circle"/></svg><div class="grow"><b>We couldn’t save your log</b><p>Check your connection and try again.</p></div><button class="btn btn-ghost btn-icon btn-sm" aria-label="Dismiss"><svg class="ico" aria-hidden="true"><use href="#d-x"/></svg></button></div>
+    </div>
+    <div class="banner" style="margin-top: 16px; border-radius: 12px"><svg class="ico" aria-hidden="true"><use href="#d-info"/></svg><span>Coaching is private and by application.</span><a class="link" href="#alerts">Request Coaching</a></div>
+  </div>
+
+  <div class="ex" id="toasts">
+    <div class="ex-head"><h4 class="ex-t">Toasts</h4><p class="t-14 c-2">Bottom right, dismiss after 4 seconds, never hold the only copy of an error.</p></div>
+    <div class="stage tint row top">
+      <div class="toast"><svg class="ico" aria-hidden="true"><use href="#d-check-circle"/></svg><div class="grow">Session booked<small>Thu 19 Nov, 10:00</small></div><button class="x" aria-label="Dismiss"><svg class="ico" aria-hidden="true"><use href="#d-x"/></svg></button></div>
+      <div class="rows" style="gap: 8px"><button class="btn btn-secondary" id="toastBtn">Show a toast</button><span class="t-12 c-3">Live demo</span></div>
+    </div>
+  </div>
+
+  <div class="ex" id="tooltips">
+    <div class="ex-head"><h4 class="ex-t">Tooltips and popovers</h4><p class="t-14 c-2">Tooltips name things on hover and focus. Popovers hold a little interactive content.</p></div>
+    <div class="stage row top" style="gap: 48px">
+      <div class="rows" style="gap: 24px; padding-top: 40px"><span class="tip-host"><button class="btn btn-secondary">Hover me</button><span class="tip is-open">Tooltip, 12 / 20</span></span></div>
+      <div class="popover"><p class="t-14 w-500">Share this report</p><p class="t-12 c-3" style="margin-top: 2px">Anyone with the link can view.</p><div class="row" style="margin-top: 12px; flex-wrap: nowrap"><input class="input input-sm" value="ac.co/r/8f2k" readonly><button class="btn btn-secondary btn-sm"><svg class="ico" aria-hidden="true"><use href="#d-copy"/></svg>Copy</button></div></div>
+    </div>
+  </div>
+
+  <div class="ex" id="menus">
+    <div class="ex-head"><h4 class="ex-t">Menus</h4><p class="t-14 c-2">Row and account actions. Destructive items sit last, after a divider.</p></div>
+    <div class="stage row top" style="gap: 32px">
+      <div class="menu"><div class="m-label">Alex Morgan</div><a href="#menus"><svg class="ico" aria-hidden="true"><use href="#d-user"/></svg>View profile</a><a href="#menus"><svg class="ico" aria-hidden="true"><use href="#d-calendar-blank"/></svg>Book session<span class="kbd">B</span></a><a href="#menus"><svg class="ico" aria-hidden="true"><use href="#d-envelope"/></svg>Send message</a><hr><a href="#menus" class="danger"><svg class="ico" aria-hidden="true"><use href="#d-trash"/></svg>Archive client</a></div>
+      <div class="dd" id="dd"><button class="btn btn-secondary">Actions <svg class="ico" aria-hidden="true"><use href="#d-caret-down"/></svg></button><div class="menu"><a href="#menus"><svg class="ico" aria-hidden="true"><use href="#d-pencil-simple"/></svg>Edit</a><a href="#menus"><svg class="ico" aria-hidden="true"><use href="#d-copy"/></svg>Duplicate</a><a href="#menus"><svg class="ico" aria-hidden="true"><use href="#d-download-simple"/></svg>Export</a><hr><a href="#menus" class="danger"><svg class="ico" aria-hidden="true"><use href="#d-trash"/></svg>Delete</a></div></div>
+    </div>
+  </div>
+
+  <div class="ex" id="modals">
+    <div class="ex-head"><h4 class="ex-t">Modals</h4><p class="t-14 c-2">480 wide. A title, the reason, then actions. Escape and the scrim close it.</p></div>
+    <div class="overlay-box">
+      <div class="modal" id="modalSpec">
+        <div class="modal-head"><span class="ico-tile" style="background: var(--danger-bg); color: var(--danger)"><svg class="ico" aria-hidden="true"><use href="#d-warning-circle"/></svg></span><div class="grow"><p class="t-16 w-500">Cancel this session?</p><p class="t-14 c-2">Thu 19 Nov, 10:00 with Justin. Sessions cancelled within 24 hours are still charged.</p></div></div>
+        <div class="modal-body"><div class="field"><label for="m1">Reason <span class="opt">(optional)</span></label><textarea class="textarea" id="m1" style="min-height: 72px"></textarea></div></div>
+        <div class="modal-foot"><button class="btn btn-secondary" data-close>Keep session</button><button class="btn btn-danger" data-close>Cancel session</button></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top: 16px"><button class="btn btn-secondary" id="modalBtn">Open live modal</button></div>
+  </div>
+
+  <div class="ex" id="drawers">
+    <div class="ex-head"><h4 class="ex-t">Drawers</h4><p class="t-14 c-2">Slide in from the right for detail and quick edits without leaving the list.</p></div>
+    <div class="overlay-box side">
+      <aside class="drawer" id="drawerSpec">
+        <div class="modal-head" style="padding-bottom: 20px; border-bottom: 1px solid var(--line-2)"><span class="avatar lg">AM</span><div class="grow"><p class="t-16 w-500">Alex Morgan</p><p class="t-12 c-3">AC‑20418 · Coaching</p></div><button class="btn btn-ghost btn-icon btn-sm" aria-label="Close" data-close><svg class="ico" aria-hidden="true"><use href="#d-x"/></svg></button></div>
+        <div class="drawer-body">
+          <div class="tabs" data-tabs><button aria-selected="true">Overview</button><button aria-selected="false">Sessions</button><button aria-selected="false">Billing</button></div>
+          <dl class="dl"><dt>Status</dt><dd><span class="badge success"><i class="dot"></i>Active</span></dd><dt>Week</dt><dd class="num">6 of 24</dd><dt>Next</dt><dd>Thu 19 Nov, 10:00</dd><dt>Balance</dt><dd class="num">$0.00</dd></dl>
+          <div class="field"><label for="dr1">Coach note</label><textarea class="textarea" id="dr1">Sleep improving. Keep caffeine before noon.</textarea></div>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary" data-close>Close</button><button class="btn btn-primary" data-close>Save</button></div>
+      </aside>
+    </div>
+    <div class="row" style="margin-top: 16px"><button class="btn btn-secondary" id="drawerBtn">Open live drawer</button></div>
+  </div>
+</section>
+
+<!-- ============ NAVIGATION ============ -->
+<section class="part">
+  <div class="part-head"><h3 class="t-h3">Navigation</h3><h2 class="t-h2">Finding the way</h2><p class="t-16 c-2">The site uses a top header. The portal uses a left sidebar with grouped sections.</p></div>
+
+  <div class="ex" id="header">
+    <div class="ex-head"><h4 class="ex-t">Site header</h4><p class="t-14 c-2">Transparent over the hero, solid white on scroll. Links collapse to a menu button below 1280.</p></div>
+    <div class="rows" style="gap: 16px">
+      <div class="hdr-spec on-dark"><span class="logo"><img src="/design-system/assets/mark.png" alt="">Autonomic Coaching</span><nav><a href="#header">Responsive Living</a><a href="#header">How It Works</a><a href="#header" aria-current="page">About</a><a href="#header">Results</a><a href="#header">Blog</a></nav><button class="btn btn-primary btn-sm">Request Coaching</button></div>
+      <div class="hdr-spec on-light"><span class="logo"><img src="/design-system/assets/mark.png" alt="">Autonomic Coaching</span><nav><a href="#header">Responsive Living</a><a href="#header" aria-current="page">How It Works</a><a href="#header">About</a><a href="#header">Results</a><a href="#header">Blog</a></nav><button class="btn btn-primary btn-sm">Request Coaching</button><button class="btn btn-secondary btn-icon btn-sm" aria-label="Menu"><svg class="ico" aria-hidden="true"><use href="#d-list"/></svg></button></div>
+    </div>
+  </div>
+
+  <div class="ex" id="sidebar">
+    <div class="ex-head"><h4 class="ex-t">Portal sidebar</h4><p class="t-14 c-2">256 wide. Light and dark versions. Counts flag work waiting.</p></div>
+    <div class="cols-2">
+      <div class="stage"><nav class="side-nav" aria-label="Portal, light">
+        <a href="#sidebar" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#d-squares-four"/></svg>Dashboard</a><a href="#sidebar"><svg class="ico" aria-hidden="true"><use href="#d-users"/></svg>Clients<span class="count">3</span></a><a href="#sidebar"><svg class="ico" aria-hidden="true"><use href="#d-calendar-blank"/></svg>Sessions</a><a href="#sidebar"><svg class="ico" aria-hidden="true"><use href="#d-clipboard-text"/></svg>Assessments</a>
+        <div class="grp">Business</div><a href="#sidebar"><svg class="ico" aria-hidden="true"><use href="#d-credit-card"/></svg>Billing</a><a href="#sidebar"><svg class="ico" aria-hidden="true"><use href="#d-chart-line-up"/></svg>Reports</a><a href="#sidebar"><svg class="ico" aria-hidden="true"><use href="#d-gear"/></svg>Settings</a>
+      </nav></div>
+      <div class="stage" style="background: var(--g-950); border-color: transparent"><nav class="side-nav dark" aria-label="Portal, dark">
+        <a href="#sidebar"><svg class="ico" aria-hidden="true"><use href="#d-squares-four"/></svg>Dashboard</a><a href="#sidebar" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#d-users"/></svg>Clients<span class="count">3</span></a><a href="#sidebar"><svg class="ico" aria-hidden="true"><use href="#d-calendar-blank"/></svg>Sessions</a><a href="#sidebar"><svg class="ico" aria-hidden="true"><use href="#d-clipboard-text"/></svg>Assessments</a>
+        <div class="grp">Business</div><a href="#sidebar"><svg class="ico" aria-hidden="true"><use href="#d-credit-card"/></svg>Billing</a><a href="#sidebar"><svg class="ico" aria-hidden="true"><use href="#d-chart-line-up"/></svg>Reports</a><a href="#sidebar"><svg class="ico" aria-hidden="true"><use href="#d-gear"/></svg>Settings</a>
+      </nav></div>
+    </div>
+  </div>
+
+  <div class="ex" id="tabs">
+    <div class="ex-head"><h4 class="ex-t">Tabs</h4><p class="t-14 c-2">Underline tabs for page sections, pill tabs for filters inside a card.</p></div>
+    <div class="stage rows">
+      <div><div class="tabs" data-tabs><button aria-selected="true">Overview</button><button aria-selected="false">Sessions <span class="count">12</span></button><button aria-selected="false">Assessments</button><button aria-selected="false">Billing</button><button aria-selected="false">Notes</button></div>
+        <div class="tabpanel t-14 c-2" style="padding-top: 16px">The selected tab’s content appears here.</div></div>
+      <div class="tabs pills" data-tabs><button aria-selected="true">All</button><button aria-selected="false">Upcoming</button><button aria-selected="false">Past</button><button aria-selected="false">Cancelled</button></div>
+    </div>
+  </div>
+
+  <div class="ex" id="breadcrumbs">
+    <div class="ex-head"><h4 class="ex-t">Breadcrumbs and pagination</h4><p class="t-14 c-2">Breadcrumbs from the portal root. Pagination keeps first, last and neighbours.</p></div>
+    <div class="stage rows">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="#breadcrumbs">Clients</a><svg class="ico" aria-hidden="true"><use href="#d-caret-right"/></svg><a href="#breadcrumbs">Alex Morgan</a><svg class="ico" aria-hidden="true"><use href="#d-caret-right"/></svg><span aria-current="page">Session notes</span></nav>
+      <div class="pager"><button aria-label="Previous page"><svg class="ico" aria-hidden="true"><use href="#d-caret-left"/></svg></button><button>1</button><span class="gap">…</span><button>4</button><button aria-current="page">5</button><button>6</button><span class="gap">…</span><button>12</button><button aria-label="Next page"><svg class="ico" aria-hidden="true"><use href="#d-caret-right"/></svg></button></div>
+    </div>
+  </div>
+
+  <div class="ex" id="steppers">
+    <div class="ex-head"><h4 class="ex-t">Steppers</h4><p class="t-14 c-2">Bar steps for short flows like the assessment, numbered steps for setup.</p></div>
+    <div class="stage rows" style="gap: 32px">
+      <ol class="steps"><li class="done">Symptoms<small>Done</small></li><li class="now">Health history<small>In progress</small></li><li>Lifestyle<small>3 minutes</small></li><li>Review<small>1 minute</small></li></ol>
+      <ol class="steps-num"><li class="done"><span class="n"><svg class="ico" aria-hidden="true"><use href="#d-check"/></svg></span><span>Account</span></li><i class="sep done"></i><li class="now"><span class="n">2</span><span>Practice</span></li><i class="sep"></i><li><span class="n">3</span><span>Team</span></li><i class="sep"></i><li><span class="n">4</span><span>Billing</span></li></ol>
+    </div>
+  </div>
+
+  <div class="ex" id="accordion">
+    <div class="ex-head"><h4 class="ex-t">Accordion</h4><p class="t-14 c-2">Used for FAQs. The plus turns to a cross when open.</p></div>
+    <div class="stage"><div class="acc">
+      <details open><summary>Can the assessment diagnose a medical condition? <svg class="ico" aria-hidden="true"><use href="#d-plus"/></svg></summary><p>No. The assessment gathers information. Your consultation with a doctor is where anything medical is decided.</p></details>
+      <details><summary>Is the consultation online? <svg class="ico" aria-hidden="true"><use href="#d-plus"/></svg></summary><p>Yes. You meet the doctor online.</p></details>
+    </div></div>
+  </div>
+</section>
+
+<!-- ============ PATTERNS ============ -->
+<section class="part">
+  <div class="part-head"><h3 class="t-h3">Patterns</h3><h2 class="t-h2">Putting the parts together</h2><p class="t-16 c-2">Brand devices from the website and the first screen of the business portal.</p></div>
+
+  <div class="ex" id="brand">
+    <div class="ex-head"><h4 class="ex-t">Brand devices</h4><p class="t-14 c-2">The pill statement turns a key sentence into a scannable line. The quote box sets a pull quote apart inside articles.</p></div>
+    <div class="stage rows" style="gap: 32px">
+      <p class="pill-statement">Your <span class="nw"><span class="chip"><svg class="ico" aria-hidden="true"><use href="#d-lightning"/></svg>energy</span>,</span> <span class="nw"><span class="chip"><svg class="ico" aria-hidden="true"><use href="#d-moon-stars"/></svg>sleep</span>,</span> focus or body composition is changing in ways you didn’t expect.</p>
+      <blockquote class="quote" style="margin: 0; max-width: 640px"><p>Changes in your hormones are one possible explanation, and they’re easy to miss when each marker is read on its own.</p><cite>Autonomic Wellness</cite></blockquote>
+    </div>
+  </div>
+
+  <div class="ex" id="compare">
+    <div class="ex-head"><h4 class="ex-t">Comparison table</h4><p class="t-14 c-2">Two tinted columns, one per brand. On phones each row stacks.</p></div>
+    <div class="stage" style="overflow-x: auto"><table class="vs">
+      <thead><tr><th></th><th class="a"><span class="badge info pill">AW</span>Autonomic Wellness</th><th class="c"><span class="badge success pill">AC</span>Autonomic Coaching</th></tr></thead>
+      <tbody>
+        <tr><th>Who leads</th><td class="a" data-l="Autonomic Wellness">A doctor leads, with a scientist</td><td class="c" data-l="Autonomic Coaching">You lead, with Justin supporting you</td></tr>
+        <tr><th>How often</th><td class="a" data-l="Autonomic Wellness">One consultation</td><td class="c" data-l="Autonomic Coaching">Weekly sessions over months</td></tr>
+        <tr><th>Time and cost</th><td class="a" data-l="Autonomic Wellness">Less time and a lower cost</td><td class="c" data-l="Autonomic Coaching">A larger time and financial commitment</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="ex" id="dashboard">
+    <div class="ex-head"><h4 class="ex-t">Portal dashboard</h4><p class="t-14 c-2">The business portal shell: sidebar, top bar, page title, KPIs, a chart and the latest activity.</p></div>
+    <div class="portal">
+      <aside class="p-side">
+        <span class="logo"><img src="/design-system/assets/mark.png" alt="">Autonomic Portal</span>
+        <nav class="side-nav dark" aria-label="Portal">
+          <a href="#dashboard" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#d-squares-four"/></svg>Dashboard</a><a href="#dashboard"><svg class="ico" aria-hidden="true"><use href="#d-users"/></svg>Clients<span class="count">3</span></a><a href="#dashboard"><svg class="ico" aria-hidden="true"><use href="#d-calendar-blank"/></svg>Sessions</a><a href="#dashboard"><svg class="ico" aria-hidden="true"><use href="#d-clipboard-text"/></svg>Assessments</a>
+          <div class="grp">Business</div><a href="#dashboard"><svg class="ico" aria-hidden="true"><use href="#d-credit-card"/></svg>Billing</a><a href="#dashboard"><svg class="ico" aria-hidden="true"><use href="#d-chart-line-up"/></svg>Reports</a><a href="#dashboard"><svg class="ico" aria-hidden="true"><use href="#d-gear"/></svg>Settings</a>
+        </nav>
+        <div class="me"><span class="avatar sm"><img src="/design-system/assets/justin.png" alt=""></span><span>Justin Maguire<small>Coach, admin</small></span></div>
+      </aside>
+      <div class="p-main">
+        <div class="p-top"><div class="affix"><svg class="ico" aria-hidden="true"><use href="#d-magnifying-glass"/></svg><input class="input input-sm" placeholder="Search clients, sessions, invoices"><span class="kbd">/</span></div><span class="grow"></span><button class="btn btn-ghost btn-icon btn-sm" aria-label="Help"><svg class="ico" aria-hidden="true"><use href="#d-question"/></svg></button><button class="btn btn-ghost btn-icon btn-sm" aria-label="Notifications"><svg class="ico" aria-hidden="true"><use href="#d-bell"/></svg></button><button class="btn btn-primary btn-sm"><svg class="ico" aria-hidden="true"><use href="#d-plus"/></svg>New</button></div>
+        <div class="p-body">
+          <div class="p-title"><div><span class="t-h3">Friday, 13 November</span><h2>Good morning, Justin</h2></div><div class="seg" data-seg><button aria-pressed="false">Week</button><button aria-pressed="true">Month</button><button aria-pressed="false">Year</button></div></div>
+          <div class="p-kpis" id="pkpis"></div>
+          <div class="p-split">
+            <div class="card card-pad" style="position: relative"><div class="row" style="justify-content: space-between; margin-bottom: 16px"><p class="t-14 w-500">Revenue by program</p><div class="legend"><span><i style="background: #0e7a52"></i>Coaching</span><span><i style="background: #6236a0"></i>Wellness</span></div></div><svg class="chart" id="lineChart2" viewBox="0 0 480 220" role="img" aria-label="Revenue by program"></svg><div class="chart-tip" id="lineTip2"></div></div>
+            <div class="card"><div class="card-head"><p class="t-14 w-500">Today</p><a class="link t-12" href="#dashboard">View all</a></div><ul class="list" style="padding: 0 24px">
+              <li><span class="ico-tile sm"><svg class="ico" aria-hidden="true"><use href="#d-calendar-blank"/></svg></span><span class="grow"><b class="t-14 w-500" style="display: block">Alex Morgan</b><span class="t-12 c-3">Coaching · 10:00</span></span><span class="badge success">Confirmed</span></li>
+              <li><span class="ico-tile sm blue"><svg class="ico" aria-hidden="true"><use href="#d-stethoscope"/></svg></span><span class="grow"><b class="t-14 w-500" style="display: block">Priya Shah</b><span class="t-12 c-3">Consultation · 12:30</span></span><span class="badge info">Online</span></li>
+              <li><span class="ico-tile sm"><svg class="ico" aria-hidden="true"><use href="#d-clipboard-text"/></svg></span><span class="grow"><b class="t-14 w-500" style="display: block">Sam Kerr</b><span class="t-12 c-3">Assessment review</span></span><span class="badge warning">Due today</span></li>
+              <li><span class="ico-tile sm"><svg class="ico" aria-hidden="true"><use href="#d-chats-circle"/></svg></span><span class="grow"><b class="t-14 w-500" style="display: block">Leo Hart</b><span class="t-12 c-3">Weekly check‑in · 16:00</span></span><span class="badge">Pending</span></li>
+            </ul></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<div class="toast-stack" id="toasts-live" aria-live="polite"></div>
+<div class="scrim" id="scrim"></div>
+
+<script>
+(function () {
+  var figma = document.documentElement.classList.contains('figma');
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var ico = function (n) { return '<svg class="ico" aria-hidden="true"><use href="#d-' + n + '"/></svg>'; };
+
+  // Color ramps
+  var RAMPS = {
+    g: [['g-950','#01130f'],['g-900','#022721'],['g-800','#06352c'],['g-700','#0e7a52'],['g-600','#169d69'],['g-300','#4fd1a0'],['g-200','#8fefca'],['g-100','#c6f5e2'],['g-50','#edfcf7']],
+    b: [['b-950','#020a1d'],['b-800','#2a1745'],['b-700','#45246c'],['b-600','#6236a0'],['b-500','#4a2d73'],['b-300','#a58bc9'],['b-150','#dccdf0'],['b-100','#efe9f7'],['b-25','#f6f2fb']],
+    n: [['n-900','#020a1d'],['n-600','#4f596d'],['n-400','#7d8494'],['n-300','#b3b9bf'],['n-200','#d2d7d6'],['n-100','#e6e9e8'],['n-50','#f1f3f2'],['n-25','#fafaf8'],['n-0','#ffffff']],
+    s: [['success','#0e7a52'],['success-bg','#edfcf7'],['info','#6236a0'],['info-bg','#f6f2fb'],['warning','#c2410c'],['warning-bg','#fff3ec'],['danger','#c42b2b'],['danger-bg','#fdf0f0'],['teal-600','#0e9aa7']]
+  };
+  $$('[data-ramp]').forEach(function (el) {
+    el.innerHTML = RAMPS[el.dataset.ramp].map(function (c) { return '<div class="sw"><i style="background:' + c[1] + '"></i><div><b>' + c[0] + '</b><small>' + c[1] + '</small></div></div>'; }).join('');
+  });
+
+  // Spacing, radius, icons
+  $('#spaceScale').innerHTML = '<span class="lbl">Space scale</span>' + [2,4,6,8,10,12,16,20,24,32,40,48,56,64,80,96,128].map(function (v) {
+    return '<div class="space-row"><code>--s-' + v + '</code><span class="num">' + v + 'px</span><i style="width:' + v + 'px"></i></div>';
+  }).join('');
+  $('#radiusGrid').innerHTML = [4,6,8,10,12,16,24,'full'].map(function (v) {
+    return '<div><i style="border-radius:' + (v === 'full' ? '999px' : v + 'px') + '"></i>--r-' + v + '<span>' + (v === 'full' ? 'Pills, avatars' : { 4: 'Checkbox', 6: 'Badge', 8: 'Small controls', 10: 'Buttons, inputs', 12: 'Alerts, menus', 16: 'Cards, modals', 24: 'Media, panels' }[v]) + '</span></div>';
+  }).join('');
+  $('#iconGrid').innerHTML = $$('symbol[id^="d-"]').map(function (s) { var n = s.id.slice(2); return '<div>' + ico(n) + n + '</div>'; }).join('');
+
+  // KPI cards
+  function kpis(el, list) {
+    el.innerHTML = list.map(function (k) {
+      return '<div class="card kpi"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><span class="t-12 c-3 w-500">' + k[0] + '</span><span class="ico-tile sm' + (k[4] ? ' blue' : '') + '">' + ico(k[3]) + '</span></div><span class="val num">' + k[1] + '</span><span class="delta ' + (k[2][0] === '+' ? 'up' : 'down') + '">' + ico(k[2][0] === '+' ? 'arrow-up' : 'arrow-down') + k[2].slice(1) + ' <span class="c-3 vs-l" style="font-weight:400">vs last month</span></span></div>';
+    }).join('');
+  }
+  var K = [['Active clients', '128', '+12%', 'users'], ['Sessions this month', '342', '+8%', 'calendar-blank'], ['Assessments', '57', '+21%', 'clipboard-text', 1], ['Revenue', '$48.2k', '−3%', 'credit-card']];
+  kpis($('#kpis'), K); kpis($('#pkpis'), K);
+
+  // Table
+  var ROWS = [
+    { name: 'Alex Morgan', mail: 'alex@example.com', prog: 'Coaching', status: 'Active', next: '2026-11-19', bal: 0 },
+    { name: 'Priya Shah', mail: 'priya@example.com', prog: 'Wellness', status: 'Onboarding', next: '2026-11-16', bal: 450 },
+    { name: 'Sam Kerr', mail: 'sam@example.com', prog: 'Coaching', status: 'Overdue', next: '2026-11-14', bal: 1200 },
+    { name: 'Leo Hart', mail: 'leo@example.com', prog: 'Coaching', status: 'Active', next: '2026-11-20', bal: 0 },
+    { name: 'Maya Chen', mail: 'maya@example.com', prog: 'Wellness', status: 'Paused', next: '', bal: 0 },
+    { name: 'Noah Reid', mail: 'noah@example.com', prog: 'Coaching', status: 'Active', next: '2026-11-17', bal: 300 }
+  ];
+  var TONE = { Active: 'success', Onboarding: 'info', Overdue: 'danger', Paused: '' };
+  var sortK = null, sortDir = 1, filt = '', q = '';
+  var fmtD = function (d) { return d ? new Date(d + 'T00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : '<span class="c-3">Not booked</span>'; };
+  var initials = function (n) { return n.split(' ').map(function (p) { return p[0]; }).join(''); };
+  function drawTable() {
+    var rows = ROWS.filter(function (r) { return (!filt || r.status === filt) && (!q || (r.name + r.mail).toLowerCase().indexOf(q) > -1); });
+    if (sortK) rows.sort(function (a, b) { return (a[sortK] > b[sortK] ? 1 : a[sortK] < b[sortK] ? -1 : 0) * sortDir; });
+    $('#clients tbody').innerHTML = rows.length ? rows.map(function (r) {
+      return '<tr><td><label class="check"><input type="checkbox" class="rsel" aria-label="Select ' + r.name + '"></label></td>' +
+        '<td><div class="cell-user"><span class="avatar sm' + (r.prog === 'Wellness' ? ' blue' : '') + '">' + initials(r.name) + '</span><span><b>' + r.name + '</b><small>' + r.mail + '</small></span></div></td>' +
+        '<td>' + r.prog + '</td><td><span class="badge ' + TONE[r.status] + '"><i class="dot"></i>' + r.status + '</span></td>' +
+        '<td>' + fmtD(r.next) + '</td><td class="r num">$' + r.bal.toLocaleString('en-US', { minimumFractionDigits: 2 }) + '</td>' +
+        '<td><button class="btn btn-ghost btn-icon btn-sm" aria-label="Actions for ' + r.name + '">' + ico('dots-three') + '</button></td></tr>';
+    }).join('') : '<tr><td colspan="7"><div class="empty">' + '<span class="ico-tile lg">' + ico('magnifying-glass') + '</span><p class="t-16 w-500">No clients match</p><p class="t-14 c-2">Try a different name or clear the filter.</p></div></td></tr>';
+    $('#tcount').textContent = 'Showing ' + rows.length + ' of 128 clients';
+    $('#selAll').checked = false; $('#selAll').indeterminate = false; syncBulk();
+  }
+  function syncBulk() {
+    var all = $$('.rsel'), on = all.filter(function (c) { return c.checked; });
+    all.forEach(function (c) { c.closest('tr').classList.toggle('is-selected', c.checked); });
+    $('#bulk').classList.toggle('on', on.length > 0);
+    $('#bulkN').textContent = on.length + ' selected';
+    $('#selAll').checked = on.length && on.length === all.length;
+    $('#selAll').indeterminate = on.length > 0 && on.length < all.length;
+  }
+  $('#clients').addEventListener('change', function (e) {
+    if (e.target.id === 'selAll') $$('.rsel').forEach(function (c) { c.checked = e.target.checked; });
+    syncBulk();
+  });
+  $$('#clients .th-sort').forEach(function (b) {
+    b.addEventListener('click', function () {
+      sortDir = sortK === b.dataset.k ? -sortDir : 1; sortK = b.dataset.k;
+      $$('#clients .th-sort').forEach(function (x) { x.removeAttribute('aria-sort'); x.querySelector('use').setAttribute('href', '#d-caret-up-down'); });
+      b.setAttribute('aria-sort', sortDir > 0 ? 'ascending' : 'descending');
+      b.querySelector('use').setAttribute('href', sortDir > 0 ? '#d-caret-up' : '#d-caret-down');
+      drawTable();
+    });
+  });
+  $('#tq').addEventListener('input', function (e) { q = e.target.value.trim().toLowerCase(); drawTable(); });
+  $$('#tfilter button').forEach(function (b) { b.addEventListener('click', function () { filt = b.dataset.f; drawTable(); }); });
+  drawTable();
+  $('#indet').indeterminate = true;
+
+  // Segmented, chips, tabs
+  $$('[data-seg]').forEach(function (g) { g.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; $$('button', g).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); }); });
+  $$('[data-chips]').forEach(function (g) { g.addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; $$('.chip', g).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); }); });
+  $$('[data-tabs]').forEach(function (g) { g.setAttribute('role', 'tablist'); $$('button', g).forEach(function (b) { b.setAttribute('role', 'tab'); }); g.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; $$('button', g).forEach(function (x) { x.setAttribute('aria-selected', x === b); }); }); });
+  $$('.chip .x').forEach(function (x) { x.addEventListener('click', function () { x.closest('.chip').remove(); }); });
+
+  // Sliders
+  $$('.range').forEach(function (r) {
+    var set = function () { r.style.setProperty('--v', (r.value - r.min) / (r.max - r.min) * 100 + '%'); if (r.id === 'rg1') $('#rgv').textContent = r.value + ' / 10'; };
+    r.addEventListener('input', set); set();
+  });
+
+  // Date picker
+  var today = new Date(2026, 10, 13), view = new Date(2026, 10, 1), sel = new Date(2026, 10, 19);
+  var same = function (a, b) { return a && b && a.toDateString() === b.toDateString(); };
+  function drawCal() {
+    $('#calT').textContent = view.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    var start = new Date(view); start.setDate(1 - ((view.getDay() + 6) % 7));
+    var h = ['Mo','Tu','We','Th','Fr','Sa','Su'].map(function (d) { return '<span>' + d + '</span>'; }).join('');
+    for (var i = 0; i < 42; i++) {
+      var d = new Date(start); d.setDate(start.getDate() + i);
+      var c = (d.getMonth() !== view.getMonth() ? ' out' : '') + (same(d, today) ? ' today' : '') + (same(d, sel) ? ' sel' : '');
+      h += '<button type="button" class="num' + c + '" data-d="' + d.toISOString() + '">' + d.getDate() + '</button>';
+    }
+    $('#calG').innerHTML = h;
+    $('#dp').value = sel.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  $('#cal').addEventListener('click', function (e) {
+    var m = e.target.closest('[data-m]'), d = e.target.closest('[data-d]');
+    if (m) view.setMonth(view.getMonth() + +m.dataset.m);
+    if (d) sel = new Date(d.dataset.d);
+    if (e.target.closest('#calToday')) { sel = new Date(today); view = new Date(2026, 10, 1); }
+    if (m || d || e.target.closest('#calToday')) drawCal();
+  });
+  drawCal();
+
+  // Upload
+  var drop = $('#drop');
+  ['dragenter', 'dragover'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('is-over'); }); });
+  ['dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove('is-over'); }); });
+
+  // Motion demo
+  $$('#motionDemo button').forEach(function (b) { b.addEventListener('click', function () { b.style.setProperty('--w', b.querySelector('.track').offsetWidth - 4 + 'px'); b.classList.toggle('go'); }); });
+
+  // Dropdown
+  var dd = $('#dd');
+  dd.querySelector('.btn').addEventListener('click', function (e) { e.stopPropagation(); dd.classList.toggle('open'); });
+  document.addEventListener('click', function () { dd.classList.remove('open'); });
+
+  // Toasts
+  $('#toastBtn').addEventListener('click', function () {
+    var t = document.createElement('div'); t.className = 'toast';
+    t.innerHTML = ico('check-circle') + '<div class="grow">Changes saved<small>Client profile updated</small></div><button class="x" aria-label="Dismiss">' + ico('x') + '</button>';
+    $('#toasts-live').appendChild(t);
+    t.querySelector('.x').addEventListener('click', function () { t.remove(); });
+    setTimeout(function () { t.remove(); }, 4000);
+  });
+
+  // Live modal and drawer reuse the specimens
+  var scrim = $('#scrim');
+  function openLive(spec, side) {
+    var c = spec.cloneNode(true); c.removeAttribute('id');
+    scrim.innerHTML = ''; scrim.appendChild(c); scrim.classList.toggle('side', !!side); scrim.classList.add('open');
+    $$('[data-tabs]', c).forEach(function (g) { g.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) $$('button', g).forEach(function (x) { x.setAttribute('aria-selected', x === b); }); }); });
+    var f = c.querySelector('button'); if (f) f.focus();
+  }
+  function closeLive() { scrim.classList.remove('open'); scrim.innerHTML = ''; }
+  $('#modalBtn').addEventListener('click', function () { openLive($('#modalSpec')); });
+  $('#drawerBtn').addEventListener('click', function () { openLive($('#drawerSpec'), true); });
+  scrim.addEventListener('click', function (e) { if (e.target === scrim || e.target.closest('[data-close]')) closeLive(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeLive(); dd.classList.remove('open'); } });
+
+  // Charts
+  var NS = 'http://www.w3.org/2000/svg';
+  function svgEl(t, a) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); return e; }
+  function axes(svg, max, steps, labels, x0, w) {
+    var g = svgEl('g', { class: 'grid' });
+    for (var i = 0; i <= steps; i++) {
+      var y = 190 - i * 170 / steps;
+      g.appendChild(svgEl('line', { x1: x0, x2: 480, y1: y, y2: y }));
+      var t = svgEl('text', { x: x0 - 8, y: y + 4, 'text-anchor': 'end' }); t.textContent = Math.round(max * i / steps); g.appendChild(t);
+    }
+    svg.appendChild(g);
+    labels.forEach(function (l, i) { var t = svgEl('text', { x: x0 + w * (i + .5), y: 212, 'text-anchor': 'middle' }); t.textContent = l; svg.appendChild(t); });
+  }
+  function tipAt(tip, svg, x, y, html) {
+    var r = svg.getBoundingClientRect(), p = svg.parentNode.getBoundingClientRect(), s = r.width / 480;
+    tip.innerHTML = html; tip.classList.add('on');
+    tip.style.left = Math.min(r.left - p.left + x * s + 12, p.width - tip.offsetWidth - 8) + 'px';
+    tip.style.top = r.top - p.top + y * s - 12 + 'px';
+  }
+  (function () {
+    var svg = $('#barChart'), tip = $('#barTip'), data = [62, 70, 68, 75, 81, 78, 88, 94], max = 100, x0 = 32, w = (480 - x0) / data.length;
+    axes(svg, max, 4, data.map(function (_, i) { return 'W' + (i + 1); }), x0, w);
+    data.forEach(function (v, i) {
+      var h = v / max * 170, x = x0 + w * i + w * .2, bw = w * .6;
+      svg.appendChild(svgEl('path', { d: 'M' + x + ',190 V' + (194 - h) + ' q0,-4 4,-4 H' + (x + bw - 4) + ' q4,0 4,4 V190 Z', fill: i === data.length - 1 ? '#0e7a52' : '#8fefca' }));
+      var hit = svgEl('rect', { class: 'hit', x: x0 + w * i, y: 10, width: w, height: 180 });
+      hit.addEventListener('mouseenter', function () { tipAt(tip, svg, x + bw, 190 - h, '<b>Week ' + (i + 1) + '</b> · ' + v + ' sessions'); });
+      hit.addEventListener('mouseleave', function () { tip.classList.remove('on'); });
+      svg.appendChild(hit);
+    });
+  })();
+  function line(id, tipId) {
+    var svg = $(id), tip = $(tipId), M = ['Jun','Jul','Aug','Sep','Oct','Nov'], S = [{ n: 'Coaching', c: '#0e7a52', d: [18, 22, 21, 27, 31, 34] }, { n: 'Wellness', c: '#6236a0', d: [6, 8, 11, 12, 15, 14] }];
+    var max = 40, x0 = 32, w = (480 - x0) / M.length, X = function (i) { return x0 + w * (i + .5); }, Y = function (v) { return 190 - v / max * 170; };
+    axes(svg, max, 4, M, x0, w);
+    var cross = svgEl('line', { y1: 20, y2: 190, stroke: 'rgba(2,10,29,.24)', 'stroke-width': 1, opacity: 0 }); svg.appendChild(cross);
+    S.forEach(function (s) {
+      svg.appendChild(svgEl('polyline', { points: s.d.map(function (v, i) { return X(i) + ',' + Y(v); }).join(' '), fill: 'none', stroke: s.c, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+      var last = s.d.length - 1;
+      svg.appendChild(svgEl('circle', { cx: X(last), cy: Y(s.d[last]), r: 4, fill: s.c, stroke: '#fff', 'stroke-width': 2 }));
+    });
+    M.forEach(function (m, i) {
+      var hit = svgEl('rect', { class: 'hit', x: x0 + w * i, y: 10, width: w, height: 180 });
+      hit.addEventListener('mouseenter', function () { cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.setAttribute('opacity', 1); tipAt(tip, svg, X(i), Y(S[0].d[i]), '<b>' + m + '</b><br>Coaching $' + S[0].d[i] + 'k<br>Wellness $' + S[1].d[i] + 'k'); });
+      hit.addEventListener('mouseleave', function () { cross.setAttribute('opacity', 0); tip.classList.remove('on'); });
+      svg.appendChild(hit);
+    });
+  }
+  line('#lineChart', '#lineTip'); line('#lineChart2', '#lineTip2');
+
+  // Contents: scroll spy and phone jump menu
+  var links = $$('#docNav a'), jump = $('#jump'), grp = '';
+  $$('#docNav > *').forEach(function (n) {
+    if (n.classList.contains('grp')) { grp = document.createElement('optgroup'); grp.label = n.textContent; jump.appendChild(grp); }
+    else { var o = document.createElement('option'); o.value = n.getAttribute('href'); o.textContent = n.textContent; (grp || jump).appendChild(o); }
+  });
+  jump.addEventListener('change', function () { location.hash = jump.value; });
+  if (!figma && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (!e.isIntersecting) return; var id = '#' + e.target.id; links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === id); }); jump.value = id; });
+    }, { rootMargin: '-80px 0px -70% 0px' });
+    $$('.ex[id]').forEach(function (s) { io.observe(s); });
+  }
+
+  // Icons: copy each symbol into its <svg> so Figma importers get real vectors; in ?figma bake paint as attributes
+  function inline(root) {
+    $$('svg > use', root).forEach(function (u) {
+      var sym = document.getElementById((u.getAttribute('href') || '').slice(1)); if (!sym) return;
+      var svg = u.parentNode; svg.setAttribute('viewBox', sym.getAttribute('viewBox')); svg.innerHTML = sym.innerHTML;
+    });
+  }
+  if (figma) {
+    inline(document);
+    $$('svg path, svg circle, svg rect, svg line, svg polyline, svg text').forEach(function (el) {
+      if (el.closest('symbol')) return; var s = getComputedStyle(el);
+      ['fill', 'stroke', 'stroke-width', 'opacity', 'font-family', 'font-size', 'font-weight'].forEach(function (p) { el.setAttribute(p, s.getPropertyValue(p)); });
+    });
+  }
+})();
+</script>
+</body>
+</html>
