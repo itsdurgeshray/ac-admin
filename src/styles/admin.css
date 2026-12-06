@@ -1043,3 +1043,10 @@
     }
   }
 }
+@layer components {
+  /* Filters and Export are secondary tools: regular weight */
+  .aw-tools .ds-btn-secondary,
+  .aw-table .ds-table-bar .ds-btn-secondary {
+    font-weight: 400;
+  }
+}
