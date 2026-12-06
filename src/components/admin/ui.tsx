@@ -393,7 +393,7 @@ export function PageHeader({
           {back.label}
         </Link>
       )}
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="aw-page-row">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="aw-title">{title}</h1>

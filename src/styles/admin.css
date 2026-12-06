@@ -1004,3 +1004,42 @@
     display: block;
   }
 }
+
+/* ---------- Round 4 ---------- */
+@layer components {
+  /* The rail is a fixed-height scrolling column: items must not shrink to fit */
+  .aw-nav a,
+  .aw-nav .ds-grp,
+  .aw-nav .aw-grp-rule {
+    flex-shrink: 0;
+  }
+
+  /* The line under a label is its own block, so it does not inherit a taller line box */
+  .aw-shell .ds-t-14 + .ds-t-12,
+  .aw-shell .ds-t-16 + .ds-t-12 {
+    display: block;
+  }
+
+  /* Page header: title and intro on the left, tools on the same row on the right */
+  .aw-page-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--s-16) var(--s-24);
+  }
+  .aw-page-row .aw-tools {
+    flex-wrap: nowrap;
+  }
+  .aw-page-row .aw-search {
+    width: 260px;
+  }
+  @media (max-width: 1099px) {
+    .aw-page-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .aw-page-row .aw-tools {
+      flex-wrap: wrap;
+      justify-content: flex-start;
+    }
+  }
+}

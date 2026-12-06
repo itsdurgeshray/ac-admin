@@ -32,6 +32,8 @@ export type TrackEvent = { at: string; label: string };
 export type Shipment = {
   id: string;
   tracking: string;
+  /** Link to the courier's tracking page */
+  trackingUrl: string;
   orderId: string;
   courier: string;
   status: ShipmentStatus;

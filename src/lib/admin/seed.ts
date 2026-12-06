@@ -5,7 +5,7 @@ import type { AdminState, PermAction, Role } from '@/lib/admin/types';
 const R = (rands: number) => Math.round(rands * 100);
 const d = (s: string) => new Date(s.replace(' ', 'T') + ':00+02:00').toISOString();
 
-export const SEED_VERSION = 5;
+export const SEED_VERSION = 6;
 
 /* Modules as they appear in the role matrix, grouped like the sidebar */
 export const MODULE_GROUPS: { group: string; modules: { key: string; label: string }[] }[] = [
@@ -971,6 +971,8 @@ export function seedState(): AdminState {
       {
         id: 'SH-2201',
         tracking: 'TCG-991204',
+
+        trackingUrl: 'https://www.thecourierguy.co.za/track?waybill=TCG-991204',
         orderId: 'AW-10479',
         courier: 'The Courier Guy',
         status: 'In transit',
@@ -986,6 +988,8 @@ export function seedState(): AdminState {
       {
         id: 'SH-2198',
         tracking: 'TCG-987002',
+
+        trackingUrl: 'https://www.thecourierguy.co.za/track?waybill=TCG-987002',
         orderId: 'AW-10477',
         courier: 'The Courier Guy',
         status: 'Delivery problem',
@@ -1001,6 +1005,8 @@ export function seedState(): AdminState {
       {
         id: 'SH-2190',
         tracking: 'TCG-971118',
+
+        trackingUrl: 'https://www.thecourierguy.co.za/track?waybill=TCG-971118',
         orderId: 'AW-10471',
         courier: 'The Courier Guy',
         status: 'Delivered',
@@ -1015,7 +1021,9 @@ export function seedState(): AdminState {
       },
       {
         id: 'SH-2168',
-        tracking: 'TCG-960004',
+        tracking: 'PX-960004',
+
+        trackingUrl: 'https://www.paxi.co.za/track?ref=PX-960004',
         orderId: 'AW-10455',
         courier: 'Paxi',
         status: 'Delivered',
@@ -1027,6 +1035,8 @@ export function seedState(): AdminState {
       {
         id: 'SH-2155',
         tracking: 'TCG-954412',
+
+        trackingUrl: 'https://www.thecourierguy.co.za/track?waybill=TCG-954412',
         orderId: 'AW-10440',
         courier: 'The Courier Guy',
         status: 'In transit',

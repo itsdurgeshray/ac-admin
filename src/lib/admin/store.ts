@@ -67,6 +67,33 @@ export const readAdmin = () => getSnapshot();
 
 /* ---------- helpers ---------- */
 
+const COURIER_HOSTS: [RegExp, string][] = [
+  [/thecourierguy/i, 'The Courier Guy'],
+  [/paxi/i, 'Paxi'],
+  [/aramex/i, 'Aramex'],
+  [/postnet/i, 'PostNet'],
+  [/dsv/i, 'DSV'],
+  [/fastway|fastway\.co\.za/i, 'Fastway'],
+];
+
+/** Reads the courier and the parcel reference from a tracking link, or null if it is not a web link */
+export function parseTrackingLink(input: string) {
+  let url: URL;
+  try {
+    url = new URL(input.trim());
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+  if (!url.hostname.includes('.')) return null;
+  const host = url.hostname.replace(/^www\./, '');
+  const courier = COURIER_HOSTS.find(([re]) => re.test(host))?.[1] ?? host;
+  const fromQuery = [...url.searchParams.values()].find((v) => /\d{4,}/.test(v));
+  const fromPath = url.pathname.split('/').filter(Boolean).pop();
+  const ref = (fromQuery ?? fromPath ?? host).toUpperCase();
+  return { url: url.toString(), courier, ref };
+}
+
 export type Result = { ok: true; message?: string; id?: string } | { ok: false; error: string };
 const ok = (message?: string, id?: string): Result => ({ ok: true, message, id });
 const fail = (error: string): Result => ({ ok: false, error });
@@ -296,27 +323,29 @@ export const admin = {
   },
 
   /* Shipments */
-  createShipment(orderIds: string[], courier: string, tracking: string): Result {
-    const t = tracking.trim().toUpperCase();
-    if (!orderIds.length) return fail('Select at least one packed order.');
-    if (!courier) return fail('Choose a courier.');
-    if (!/^[A-Z]{2,4}-?\d{4,8}$/.test(t))
-      return fail('Use the courier reference, for example TCG-991204.');
+  createShipment(entries: { orderId: string; link: string }[]): Result {
+    if (!entries.length) return fail('Select at least one packed order.');
+    const parsed = entries.map((e) => ({ ...e, info: parseTrackingLink(e.link) }));
+    const bad = parsed.find((e) => !e.info);
+    if (bad) return fail(`Paste the full tracking link for ${bad.orderId}, starting with https://`);
+    const urls = parsed.map((e) => e.info!.url);
+    if (new Set(urls).size !== urls.length) return fail('Each order needs its own tracking link.');
     return mutate((s) => {
-      if (s.shipments.some((x) => x.tracking === t))
-        return fail('This tracking number is already used on another shipment.');
+      const used = parsed.find((e) => s.shipments.some((x) => x.trackingUrl === e.info!.url));
+      if (used) return fail(`The link for ${used.orderId} is already used on another shipment.`);
       let last = '';
-      for (const id of orderIds) {
-        const o = s.orders.find((x) => x.id === id);
-        if (!o || o.fulfilment !== 'Packed') return fail(`${id} is not packed yet.`);
+      for (const { orderId, info } of parsed) {
+        const o = s.orders.find((x) => x.id === orderId);
+        if (!o || o.fulfilment !== 'Packed') return fail(`${orderId} is not packed yet.`);
         const sh = {
           id: nextId(
             'SH-',
             s.shipments.map((x) => x.id),
           ),
-          tracking: orderIds.length > 1 ? `${t}-${orderIds.indexOf(id) + 1}` : t,
-          orderId: id,
-          courier,
+          tracking: info!.ref,
+          trackingUrl: info!.url,
+          orderId,
+          courier: info!.courier,
           status: 'Created' as const,
           shipped: now(),
           lastUpdate: now(),
@@ -327,11 +356,11 @@ export const admin = {
         o.fulfilment = 'Shipped';
         o.shipmentId = sh.id;
         sendMessage(s, o.patientId, 'TPL-08', o.id);
-        log(s, `Created shipment ${sh.id} for ${id}`, sh.id);
+        log(s, `Created shipment ${sh.id} for ${orderId}`, sh.id);
         last = sh.id;
       }
       return ok(
-        orderIds.length > 1 ? `${orderIds.length} shipments created` : `Shipment ${last} created`,
+        parsed.length > 1 ? `${parsed.length} shipments created` : `Shipment ${last} created`,
         last,
       );
     });

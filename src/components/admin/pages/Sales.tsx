@@ -27,10 +27,8 @@ import { useQueryFlag } from '@/components/admin/useQueryFlag';
 import { cn } from '@/lib/cn';
 import { date, dateTime, daysBetween, zar } from '@/lib/admin/format';
 import { byId, orderSubtotal, orderTotal } from '@/lib/admin/select';
-import { admin, can, hasSpecial, refundable, useAdmin } from '@/lib/admin/store';
+import { admin, can, hasSpecial, parseTrackingLink, refundable, useAdmin } from '@/lib/admin/store';
 import type { Order, ReturnRequest, Shipment } from '@/lib/admin/types';
-
-const COURIERS = ['The Courier Guy', 'Paxi', 'Aramex', 'PostNet'];
 
 /* ---------- Orders ---------- */
 
@@ -417,6 +415,23 @@ export function OrderDetail({ id }: { id: string }) {
                       '—'
                     ),
                   ],
+                  [
+                    'Tracking link',
+                    sh ? (
+                      <a
+                        key="u"
+                        className="ds-link inline-flex items-center gap-1"
+                        href={sh.trackingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Track parcel
+                        <Ico name="i-arrow-square-out" />
+                      </a>
+                    ) : (
+                      '—'
+                    ),
+                  ],
                   ['Address', o.address],
                 ]}
               />
@@ -697,7 +712,6 @@ export function ShipmentsList() {
 const CreateShipment = whenOpen(CreateShipmentInner);
 
 function CreateShipmentInner({
-  open,
   onClose,
   preselect = [],
 }: {
@@ -709,31 +723,35 @@ function CreateShipmentInner({
   const act = useAct();
   const ready = s.orders.filter((o) => o.fulfilment === 'Packed');
   const [ids, setIds] = useState<string[]>(preselect);
-  const [courier, setCourier] = useState(COURIERS[0]);
-  const [tracking, setTracking] = useState('');
+  const [links, setLinks] = useState<Record<string, string>>({});
   const [error, setError] = useState<string>();
+  const chosen = ready.filter((o) => ids.includes(o.id));
+  const submit = () => {
+    if (!chosen.length) return setError('Select at least one packed order.');
+    const missing = chosen.find((o) => !links[o.id]?.trim());
+    if (missing) return setError(`Paste the tracking link for ${missing.id}.`);
+    const res = admin.createShipment(chosen.map((o) => ({ orderId: o.id, link: links[o.id] })));
+    if (res.ok) {
+      act(res);
+      onClose();
+    } else setError(res.error);
+  };
   return (
     <Modal
-      open={open}
+      open
       onClose={onClose}
       title={preselect.length === 1 ? `Create shipment for ${preselect[0]}` : 'Create shipment'}
-      intro="Ship packed orders with a courier and tracking number. The patient gets the tracking email."
+      intro="Paste the courier's tracking link. The patient gets it in the shipped email."
       icon="i-truck"
-      width={520}
-      onSubmit={() => {
-        const res = admin.createShipment(ids, courier, tracking);
-        if (res.ok) {
-          act(res);
-          onClose();
-        } else setError(res.error);
-      }}
+      width={560}
+      onSubmit={submit}
       footer={
         <>
           <button type="button" className="ds-btn ds-btn-secondary" onClick={onClose}>
             Cancel
           </button>
           <button type="submit" className="ds-btn ds-btn-primary" disabled={!ready.length}>
-            Create shipment{ids.length > 1 ? `s (${ids.length})` : ''}
+            Create shipment{chosen.length > 1 ? `s (${chosen.length})` : ''}
           </button>
         </>
       }
@@ -746,65 +764,74 @@ function CreateShipmentInner({
         />
       ) : (
         <>
-          <fieldset className="ds-field">
-            <legend className="ds-f-label">Orders</legend>
-            <div className="flex flex-col gap-2">
-              {ready.map((o) => (
-                <label
-                  key={o.id}
-                  htmlFor={`cs-${o.id}`}
-                  aria-label={o.id}
-                  className="ds-check-card"
-                >
-                  <span className="ds-check">
-                    <input
-                      id={`cs-${o.id}`}
-                      type="checkbox"
-                      checked={ids.includes(o.id)}
-                      onChange={(e) => (
-                        setIds((x) =>
-                          e.target.checked ? [...x, o.id] : x.filter((i) => i !== o.id),
-                        ),
-                        setError(undefined)
-                      )}
-                    />
-                  </span>
-                  <span>
-                    <b className="ds-t-14 ds-w-500">{o.id}</b>
-                    <span className="ds-t-12 ds-c-3 block">
-                      {byId(s.patients, o.patientId)?.name} · {o.address}
+          {preselect.length !== 1 && (
+            <fieldset className="ds-field">
+              <legend className="ds-f-label">Orders</legend>
+              <div className="flex flex-col gap-2">
+                {ready.map((o) => (
+                  <label
+                    key={o.id}
+                    htmlFor={`cs-${o.id}`}
+                    aria-label={o.id}
+                    className="ds-check-card"
+                  >
+                    <span className="ds-check">
+                      <input
+                        id={`cs-${o.id}`}
+                        type="checkbox"
+                        checked={ids.includes(o.id)}
+                        onChange={(e) => {
+                          setIds((x) =>
+                            e.target.checked ? [...x, o.id] : x.filter((i) => i !== o.id),
+                          );
+                          setError(undefined);
+                        }}
+                      />
                     </span>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <div className="aw-grid-2">
-            <div className="ds-field">
-              <label htmlFor="sh-c">Courier</label>
-              <select
-                id="sh-c"
-                className="ds-select"
-                value={courier}
-                onChange={(e) => setCourier(e.target.value)}
-              >
-                {COURIERS.map((c) => (
-                  <option key={c}>{c}</option>
+                    <span>
+                      <b className="ds-t-14 ds-w-500">{o.id}</b>
+                      <span className="ds-t-12 ds-c-3 block">
+                        {byId(s.patients, o.patientId)?.name} · {o.address}
+                      </span>
+                    </span>
+                  </label>
                 ))}
-              </select>
-            </div>
-            <div className="ds-field">
-              <label htmlFor="sh-t">Tracking number</label>
-              <input
-                id="sh-t"
-                className="ds-input ds-num"
-                placeholder="TCG-000000"
-                value={tracking}
-                aria-invalid={!!error || undefined}
-                onChange={(e) => (setTracking(e.target.value), setError(undefined))}
-              />
-            </div>
-          </div>
+              </div>
+            </fieldset>
+          )}
+          {chosen.map((o) => {
+            const info = links[o.id] ? parseTrackingLink(links[o.id]) : null;
+            return (
+              <div key={o.id} className="ds-field">
+                <label htmlFor={`tl-${o.id}`}>
+                  Tracking link{chosen.length > 1 ? ` for ${o.id}` : ''}
+                </label>
+                <div className="ds-affix">
+                  <Ico name="i-link-simple" />
+                  <input
+                    id={`tl-${o.id}`}
+                    className="ds-input"
+                    type="url"
+                    inputMode="url"
+                    placeholder="https://www.thecourierguy.co.za/track?waybill=TCG-991204"
+                    value={links[o.id] ?? ''}
+                    aria-invalid={!!error || undefined}
+                    onChange={(e) => {
+                      setLinks((x) => ({ ...x, [o.id]: e.target.value }));
+                      setError(undefined);
+                    }}
+                  />
+                </div>
+                {info ? (
+                  <span className="ds-f-help">
+                    {info.courier} · reference {info.ref}
+                  </span>
+                ) : (
+                  <span className="ds-f-help">Copy it from the courier booking.</span>
+                )}
+              </div>
+            );
+          })}
           <FormError error={error} />
         </>
       )}
@@ -900,8 +927,21 @@ export function ShipmentDetail({ id }: { id: string }) {
                   'Tracking',
                   <span key="t" className="ds-num flex items-center gap-1">
                     {x.tracking}
-                    <CopyButton value={x.tracking} />
+                    <CopyButton value={x.trackingUrl} label="Copy tracking link" />
                   </span>,
+                ],
+                [
+                  'Tracking link',
+                  <a
+                    key="u"
+                    className="ds-link inline-flex items-center gap-1"
+                    href={x.trackingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Track on {x.courier}
+                    <Ico name="i-arrow-square-out" />
+                  </a>,
                 ],
                 ['Shipped', dateTime(x.shipped)],
                 ['Last update', dateTime(x.lastUpdate)],
