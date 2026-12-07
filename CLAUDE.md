@@ -1,11 +1,11 @@
-# Project context: Autonomic Wellness admin
+# Project context: Autonomic Coaching admin
 
-The staff admin platform for Autonomic Wellness: orders, shipments, returns, payments, refunds, wallets,
+The staff admin platform for Autonomic Coaching: orders, shipments, returns, payments, refunds, wallets,
 practitioner payouts, patients, practitioners, consultations, prescriptions, lab results, catalogue,
 discounts, email templates, notifications, support tickets, team, roles and the audit log.
 
 Built from the Autonomic design system (`src/styles/ds.css`, reference page at `/design-system`) and the
-"Admin Platform" section of the Autonomic Wellness v2 Figma file.
+"Admin Platform" section of the Autonomic Coaching v2 Figma file.
 
 ## Run it
 

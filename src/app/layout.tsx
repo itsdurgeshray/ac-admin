@@ -14,7 +14,7 @@ const aeonik = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'Autonomic Wellness admin',
+  title: 'Autonomic Coaching admin',
   robots: { index: false, follow: false },
 };
 export const viewport: Viewport = { themeColor: '#022721' };

@@ -1,11 +1,11 @@
 import type { AdminState, Enrolment, PermAction, Role } from '@/lib/admin/types';
 
-/* Demo records taken from the Autonomic Wellness admin designs. Swap for API calls when the backend exists. */
+/* Demo records taken from the Autonomic Coaching admin designs. Swap for API calls when the backend exists. */
 
 const R = (rands: number) => Math.round(rands * 100);
 const d = (s: string) => new Date(s.replace(' ', 'T') + ':00+02:00').toISOString();
 
-export const SEED_VERSION = 7;
+export const SEED_VERSION = 8;
 
 /* Modules as they appear in the role matrix, grouped like the sidebar */
 export const MODULE_GROUPS: { group: string; modules: { key: string; label: string }[] }[] = [
@@ -1894,11 +1894,11 @@ export function seedState(): AdminState {
       {
         id: 'TPL-01',
         group: 'Account',
-        name: 'Welcome to Autonomic Wellness',
+        name: 'Welcome to Autonomic Coaching',
         trigger: 'Sent when a patient signs up',
         recipient: 'Patient',
-        subject: 'Welcome to Autonomic Wellness, {{patient_name}}',
-        body: 'Hi {{patient_name}},\n\nThank you for joining Autonomic Wellness. Your next step is the health questionnaire, which takes about 15 minutes.\n\nWarm regards,\nThe Autonomic Wellness team',
+        subject: 'Welcome to Autonomic Coaching, {{patient_name}}',
+        body: 'Hi {{patient_name}},\n\nThank you for joining Autonomic Coaching. Your next step is the health questionnaire, which takes about 15 minutes.\n\nWarm regards,\nThe Autonomic Coaching team',
         enabled: true,
         edited: d('2026-10-22 10:00'),
       },
@@ -1909,7 +1909,7 @@ export function seedState(): AdminState {
         trigger: 'Sent when a payment succeeds',
         recipient: 'Patient',
         subject: 'Your receipt for {{amount}}',
-        body: 'Hi {{patient_name}},\n\nWe received your payment of {{amount}} for order {{order_id}}. Your invoice is attached.\n\nThe Autonomic Wellness team',
+        body: 'Hi {{patient_name}},\n\nWe received your payment of {{amount}} for order {{order_id}}. Your invoice is attached.\n\nThe Autonomic Coaching team',
         enabled: true,
         edited: d('2026-10-22 10:00'),
       },
@@ -1920,7 +1920,7 @@ export function seedState(): AdminState {
         trigger: 'Sent when a refund completes',
         recipient: 'Patient',
         subject: 'Your refund of {{amount}} is on its way',
-        body: 'Hi {{patient_name}},\n\nWe refunded {{amount}} for order {{order_id}}. It can take 5 to 7 working days to show on your statement.\n\nThe Autonomic Wellness team',
+        body: 'Hi {{patient_name}},\n\nWe refunded {{amount}} for order {{order_id}}. It can take 5 to 7 working days to show on your statement.\n\nThe Autonomic Coaching team',
         enabled: true,
         edited: d('2026-10-22 10:00'),
       },
@@ -1931,7 +1931,7 @@ export function seedState(): AdminState {
         trigger: 'Sent when there is an issue with the payment',
         recipient: 'Patient',
         subject: 'We could not take your payment',
-        body: 'Hi {{patient_name}},\n\nYour payment for order {{order_id}} did not go through. Please update your card to keep your order.\n\nThe Autonomic Wellness team',
+        body: 'Hi {{patient_name}},\n\nYour payment for order {{order_id}} did not go through. Please update your card to keep your order.\n\nThe Autonomic Coaching team',
         enabled: true,
         edited: d('2026-10-22 10:00'),
       },
@@ -1942,7 +1942,7 @@ export function seedState(): AdminState {
         trigger: 'Sent when a booking is made',
         recipient: 'Patient',
         subject: 'Your consultation is booked',
-        body: 'Hi {{patient_name}},\n\nYour consultation is confirmed. You will meet your practitioner online; the link arrives on the day.\n\nThe Autonomic Wellness team',
+        body: 'Hi {{patient_name}},\n\nYour consultation is confirmed. You will meet your practitioner online; the link arrives on the day.\n\nThe Autonomic Coaching team',
         enabled: true,
         edited: d('2026-09-11 10:00'),
       },
@@ -1953,7 +1953,7 @@ export function seedState(): AdminState {
         trigger: 'Sent 24 hours before a booking',
         recipient: 'Patient',
         subject: 'Your consultation is tomorrow',
-        body: 'Hi {{patient_name}},\n\nA reminder that your consultation is tomorrow. Find a quiet place with a good connection.\n\nThe Autonomic Wellness team',
+        body: 'Hi {{patient_name}},\n\nA reminder that your consultation is tomorrow. Find a quiet place with a good connection.\n\nThe Autonomic Coaching team',
         enabled: false,
         edited: d('2026-09-11 10:00'),
       },
@@ -1964,7 +1964,7 @@ export function seedState(): AdminState {
         trigger: 'Sent when a prescription is issued',
         recipient: 'Patient',
         subject: 'Your treatment quote is ready',
-        body: 'Hi {{patient_name}},\n\nYour practitioner issued a prescription. Review the quote of {{amount}} and order when you are ready.\n\nThe Autonomic Wellness team',
+        body: 'Hi {{patient_name}},\n\nYour practitioner issued a prescription. Review the quote of {{amount}} and order when you are ready.\n\nThe Autonomic Coaching team',
         enabled: true,
         edited: d('2026-09-30 10:00'),
       },
@@ -1975,7 +1975,7 @@ export function seedState(): AdminState {
         trigger: 'Sent when an order ships',
         recipient: 'Patient',
         subject: 'Order {{order_id}} is on its way',
-        body: 'Hi {{patient_name}},\n\nYour order {{order_id}} has shipped. Track it with reference {{tracking}}.\n\nThe Autonomic Wellness team',
+        body: 'Hi {{patient_name}},\n\nYour order {{order_id}} has shipped. Track it with reference {{tracking}}.\n\nThe Autonomic Coaching team',
         enabled: true,
         edited: d('2026-10-01 10:00'),
       },
@@ -1986,7 +1986,7 @@ export function seedState(): AdminState {
         trigger: 'Sent when a delivery fails',
         recipient: 'Patient',
         subject: 'We could not deliver order {{order_id}}',
-        body: 'Hi {{patient_name}},\n\nThe courier could not deliver your order {{order_id}}. Reply to this email to confirm your address.\n\nThe Autonomic Wellness team',
+        body: 'Hi {{patient_name}},\n\nThe courier could not deliver your order {{order_id}}. Reply to this email to confirm your address.\n\nThe Autonomic Coaching team',
         enabled: true,
         edited: d('2026-10-01 10:00'),
       },
@@ -1996,8 +1996,8 @@ export function seedState(): AdminState {
         name: 'Practitioner verified',
         trigger: 'Sent when a practitioner is approved',
         recipient: 'Practitioner',
-        subject: 'You are verified on Autonomic Wellness',
-        body: 'Hi {{practitioner_name}},\n\nYour documents are approved. You can now take consultations.\n\nThe Autonomic Wellness team',
+        subject: 'You are verified on Autonomic Coaching',
+        body: 'Hi {{practitioner_name}},\n\nYour documents are approved. You can now take consultations.\n\nThe Autonomic Coaching team',
         enabled: true,
         edited: d('2026-07-14 10:00'),
       },

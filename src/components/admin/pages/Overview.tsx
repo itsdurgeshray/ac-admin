@@ -621,7 +621,7 @@ export function AdminLogin() {
               height={240}
               className="h-9 w-auto"
             />
-            <span className="ds-t-16 ds-w-500">Autonomic Wellness</span>
+            <span className="ds-t-16 ds-w-500">Autonomic Coaching</span>
             <span className="ds-badge ds-outline">Admin</span>
           </div>
           {step === 'email' ? (
@@ -736,7 +736,7 @@ export function AdminLogin() {
       </div>
       <div className="aw-login-art flex flex-col justify-end p-12">
         <span className="ds-t-h3" style={{ color: 'var(--g-200)' }}>
-          Autonomic Wellness admin
+          Autonomic Coaching admin
         </span>
         <p className="mt-3 max-w-[440px] text-[32px] leading-10 tracking-[-0.02em]">
           Orders, payments, patients and practitioners, in one place.

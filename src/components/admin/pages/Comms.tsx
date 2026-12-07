@@ -202,7 +202,7 @@ function NewTemplateInner({ open, onClose }: { open: boolean; onClose: () => voi
             trigger: trigger.trim(),
             recipient,
             subject: name.trim(),
-            body: 'Hi {{patient_name}},\n\n\n\nThe Autonomic Wellness team',
+            body: 'Hi {{patient_name}},\n\n\n\nThe Autonomic Coaching team',
             enabled: false,
             edited: '',
           },
@@ -445,14 +445,14 @@ export function TemplateDetail({ id }: { id: string }) {
               <p className="ds-t-16 ds-w-500 mb-4">{fill(draft.subject)}</p>
               <div className="aw-preview-mail">
                 <p className="ds-t-14 ds-w-500 mb-4 flex items-center gap-2">
-                  <span className="ds-avatar ds-xs">AW</span>Autonomic Wellness
+                  <span className="ds-avatar ds-xs">AC</span>Autonomic Coaching
                 </p>
                 {fill(draft.body)}
                 <p
                   className="ds-t-12 ds-c-3 mt-6 border-t pt-3"
                   style={{ borderColor: 'var(--line-2)' }}
                 >
-                  Autonomic Wellness · Cape Town, South Africa
+                  Autonomic Coaching · Cape Town, South Africa
                 </p>
               </div>
             </div>

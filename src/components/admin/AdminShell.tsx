@@ -389,7 +389,7 @@ function Frame({ children }: { children: React.ReactNode }) {
               className="h-8 w-auto flex-none"
             />
             <span className="aw-hide-collapsed min-w-0">
-              <span className="ds-t-14 ds-w-500 block truncate">Autonomic Wellness</span>
+              <span className="ds-t-14 ds-w-500 block truncate">Autonomic Coaching</span>
               <span className="ds-t-12 ds-c-3 flex items-center gap-1.5">
                 <i className="aw-live" aria-hidden="true" />
                 Live · {role?.name}
