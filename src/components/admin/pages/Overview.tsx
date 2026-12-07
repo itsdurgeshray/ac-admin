@@ -151,6 +151,34 @@ export function Dashboard() {
       icon: 'i-hand-coins',
       show: scope === 'Full' || scope === 'Finance view',
     },
+    {
+      n: a.enrolments.length,
+      label: 'Enrolments to invoice or collect',
+      href: '/admin/enrolments',
+      icon: 'i-users',
+      show: scope === 'Full' || scope === 'Ops view' || scope === 'Finance view',
+    },
+    {
+      n: a.batches.length,
+      label: 'Supplier batches to release',
+      href: '/admin/supplier-payments',
+      icon: 'i-hand-coins',
+      show: scope === 'Full' || scope === 'Finance view',
+    },
+    {
+      n: a.cancellations.length,
+      label: 'Cancellations in progress',
+      href: '/admin/cancellations',
+      icon: 'i-file-text',
+      show: scope === 'Full' || scope === 'Finance view',
+    },
+    {
+      n: a.dataRequests.length,
+      label: 'POPIA requests open',
+      href: '/admin/access',
+      icon: 'i-shield-check',
+      show: scope === 'Full',
+    },
   ];
   const shown = queues.filter((q) => q.show);
   const clear = shown.every((q) => q.n === 0);

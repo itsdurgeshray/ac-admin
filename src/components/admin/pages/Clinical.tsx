@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { DataTable } from '@/components/admin/DataTable';
 import { NotFoundRecord } from '@/components/admin/pages/Overview';
 import {
@@ -17,16 +17,19 @@ import {
   PageHeader,
   Person,
   RecordLink,
+  Seg,
   Status,
   Timeline,
   useAct,
   useDialog,
   whenOpen,
 } from '@/components/admin/ui';
+import { cn } from '@/lib/cn';
 import { date, dateTime, daysBetween, zar } from '@/lib/admin/format';
 import { byId } from '@/lib/admin/select';
 import { admin, can, hasSpecial, useAdmin } from '@/lib/admin/store';
 import type { Consultation, LabResult, Marker, Prescription } from '@/lib/admin/types';
+import { flow, isFounder } from '@/lib/admin/workflow';
 
 const nowIso = () => new Date().toISOString();
 
@@ -672,60 +675,70 @@ export function PrescriptionDetail({ id }: { id: string }) {
   );
 }
 
-/* ---------- Lab results ---------- */
+/* ---------- Diagnostics: lab tests (A2) ---------- */
+
+const LAB_STEPS = [
+  'Invoice paid',
+  'Requisition',
+  'Kit or clinic',
+  'Sample received',
+  'Result in',
+  'Sent to Justin',
+] as const;
+const labStep = (l: LabResult) =>
+  ({
+    'Awaiting payment': l.invoicePaid || l.gateOverride ? 1 : 0,
+    'Requisition raised': 2,
+    'Kit dispatched': 3,
+    'Clinic booked': 3,
+    'Sample received': 4,
+    'Result in': 5,
+    'Sent to Justin': 6,
+  })[l.status];
 
 export function LabsList() {
   const s = useAdmin();
-  const act = useAct();
   const pt = (l: LabResult) => byId(s.patients, l.patientId);
-  const canEdit = can(s, 'labs', 'edit');
   return (
     <ClinicalGate>
       <PageHeader
-        title="Lab results"
-        intro="Tests ordered by practitioners, from sample to review."
+        title="Diagnostics"
+        intro="Each test moves from a paid invoice to a lab requisition, kit or clinic, the sample, the result, then to Justin."
       />
       <DataTable
         rows={s.labs}
         rowId={(l) => l.id}
         rowHref={(l) => `/admin/lab-results/${l.id}`}
-        rowTone={(l) =>
-          l.status === 'Resulted' && l.markers.some((m) => m.flag !== 'Normal')
-            ? 'warning'
-            : undefined
-        }
-        exportName="lab-results"
-        searchText={(l) => `${l.id} ${pt(l)?.name} ${l.test} ${l.lab}`}
-        searchPlaceholder="Search result, patient or test"
+        exportName="diagnostics"
+        searchText={(l) => `${l.id} ${pt(l)?.name} ${l.test} ${l.lab} ${l.requisitionRef ?? ''}`}
+        searchPlaceholder="Search test, patient or requisition"
         views={[
           { value: 'all', label: 'All' },
           {
-            value: 'waiting',
-            label: 'Waiting on lab',
-            test: (l) => l.status === 'Ordered' || l.status === 'Sample taken',
+            value: 'gate',
+            label: 'Awaiting payment',
+            test: (l) => l.status === 'Awaiting payment',
           },
-          { value: 'review', label: 'To review', test: (l) => l.status === 'Resulted' },
-          { value: 'done', label: 'Reviewed', test: (l) => l.status === 'Reviewed' },
+          {
+            value: 'lab',
+            label: 'With lab or patient',
+            test: (l) =>
+              ['Requisition raised', 'Kit dispatched', 'Clinic booked', 'Sample received'].includes(
+                l.status,
+              ),
+          },
+          { value: 'result', label: 'Result in', test: (l) => l.status === 'Result in' },
+          { value: 'done', label: 'Sent to Justin', test: (l) => l.status === 'Sent to Justin' },
         ]}
         facets={[
           { key: 'lab', label: 'Lab', get: (l) => l.lab },
-          { key: 'test', label: 'Test', get: (l) => l.test },
+          { key: 'route', label: 'Route', get: (l) => l.route ?? 'Not set' },
         ]}
-        rowMenu={(l) => [
-          { label: 'Open', icon: 'i-eye', href: `/admin/lab-results/${l.id}` },
-          {
-            label: 'Mark as reviewed',
-            icon: 'i-check-circle',
-            isDisabled: !canEdit || l.status !== 'Resulted',
-            hint: 'Only results waiting for review',
-            onSelect: () => act(admin.advanceLab(l.id)),
-          },
-        ]}
-        empty={{ icon: 'i-test-tube', title: 'No lab results yet' }}
+        empty={{ icon: 'i-test-tube', title: 'No tests yet' }}
         columns={[
           {
             key: 'id',
-            header: 'Lab result',
+            header: 'Test',
             cell: (l) => <span className="ds-w-500 ds-num">{l.id}</span>,
             sort: (l) => l.id,
           },
@@ -735,41 +748,32 @@ export function LabsList() {
             cell: (l) => pt(l)?.name ?? '—',
             sort: (l) => pt(l)?.name ?? '',
           },
-          { key: 'test', header: 'Test', cell: (l) => l.test, sort: (l) => l.test },
+          { key: 'test', header: 'Test name', cell: (l) => l.test, sort: (l) => l.test },
           { key: 'lab', header: 'Lab', cell: (l) => l.lab, sort: (l) => l.lab, hideBelow: 'md' },
           {
-            key: 'ordered',
-            header: 'Ordered',
-            cell: (l) => date(l.ordered),
-            sort: (l) => l.ordered,
+            key: 'route',
+            header: 'Route',
+            cell: (l) => l.route ?? <span className="ds-c-3">—</span>,
+            sort: (l) => l.route ?? '',
             hideBelow: 'lg',
           },
           {
-            key: 'resulted',
-            header: 'Resulted',
-            cell: (l) => (l.resulted ? date(l.resulted) : <span className="ds-c-3">—</span>),
-            sort: (l) => l.resulted ?? '',
+            key: 'paid',
+            header: 'Invoice',
+            cell: (l) => (
+              <Status
+                value={l.invoicePaid ? 'Paid' : l.gateOverride ? 'Overridden' : 'Unpaid'}
+                tone={l.invoicePaid ? 'success' : l.gateOverride ? 'info' : 'warning'}
+              />
+            ),
+            sort: (l) => (l.invoicePaid ? 1 : 0),
             hideBelow: 'lg',
-          },
-          {
-            key: 'flags',
-            header: 'Flags',
-            cell: (l) => {
-              const n = l.markers.filter((m) => m.flag !== 'Normal').length;
-              return n ? (
-                <span className="ds-badge ds-warning">{n} out of range</span>
-              ) : (
-                <span className="ds-c-3">—</span>
-              );
-            },
-            sort: (l) => l.markers.filter((m) => m.flag !== 'Normal').length,
-            hideBelow: 'xl',
           },
           {
             key: 'status',
             header: 'Status',
             cell: (l) => <Status value={l.status} />,
-            sort: (l) => l.status,
+            sort: (l) => labStep(l),
           },
         ]}
       />
@@ -781,24 +785,109 @@ export function LabDetail({ id }: { id: string }) {
   const s = useAdmin();
   const act = useAct();
   const l = byId(s.labs, id);
-  const enter = useDialog();
-  if (!l) return <NotFoundRecord kind="Lab result" id={id} href="/admin/lab-results" />;
+  const req = useDialog();
+  const clinic = useDialog();
+  const result = useDialog();
+  const gate = useDialog();
+  if (!l) return <NotFoundRecord kind="Test" id={id} href="/admin/lab-results" />;
   const pt = byId(s.patients, l.patientId);
   const pr = byId(s.practitioners, l.practitionerId);
   const canEdit = can(s, 'labs', 'edit');
-  const next =
-    l.status === 'Ordered'
-      ? 'Record sample taken'
-      : l.status === 'Sample taken'
-        ? 'Enter results'
-        : l.status === 'Resulted'
-          ? 'Mark as reviewed'
-          : null;
+  const step = labStep(l);
   const flagged = l.markers.filter((m) => m.flag !== 'Normal');
+  const open = l.invoicePaid || !!l.gateOverride;
+  const action = (() => {
+    if (!canEdit) return null;
+    if (l.status === 'Awaiting payment' && !open)
+      return (
+        <>
+          {isFounder(s) && (
+            <button
+              type="button"
+              className="ds-btn ds-btn-secondary ds-btn-sm"
+              onClick={() => gate.open(true)}
+            >
+              <Ico name="i-lock-key" />
+              Override gate
+            </button>
+          )}
+          <button
+            type="button"
+            className="ds-btn ds-btn-primary ds-btn-sm"
+            onClick={() => act(flow.markTestPaid(l.id))}
+          >
+            Mark invoice paid
+          </button>
+        </>
+      );
+    if (l.status === 'Awaiting payment')
+      return (
+        <button
+          type="button"
+          className="ds-btn ds-btn-primary ds-btn-sm"
+          onClick={() => req.open(true)}
+        >
+          Raise lab requisition
+        </button>
+      );
+    if (l.status === 'Requisition raised')
+      return l.route === 'Clinic' ? (
+        <button
+          type="button"
+          className="ds-btn ds-btn-primary ds-btn-sm"
+          onClick={() => clinic.open(true)}
+        >
+          Book the clinic
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="ds-btn ds-btn-primary ds-btn-sm"
+          onClick={() => act(flow.dispatchOrBook(l.id))}
+        >
+          <Ico name="i-truck" />
+          Mark kit dispatched
+        </button>
+      );
+    if (l.status === 'Kit dispatched' || l.status === 'Clinic booked')
+      return (
+        <button
+          type="button"
+          className="ds-btn ds-btn-primary ds-btn-sm"
+          onClick={() => act(flow.sampleReceived(l.id))}
+        >
+          Lab received the sample
+        </button>
+      );
+    if (l.status === 'Sample received')
+      return (
+        <button
+          type="button"
+          className="ds-btn ds-btn-primary ds-btn-sm"
+          onClick={() => result.open(true)}
+        >
+          <Ico name="i-upload-simple" />
+          Upload result
+        </button>
+      );
+    if (l.status === 'Result in')
+      return (
+        <button
+          type="button"
+          className="ds-btn ds-btn-primary ds-btn-sm"
+          onClick={() => act(flow.sendToJustin(l.id))}
+        >
+          <Ico name="i-paper-plane-tilt" />
+          Send to Justin
+        </button>
+      );
+    return null;
+  })();
+
   return (
     <ClinicalGate>
       <PageHeader
-        back={{ href: '/admin/lab-results', label: 'Lab results' }}
+        back={{ href: '/admin/lab-results', label: 'Diagnostics' }}
         title={l.id}
         badge={<Status value={l.status} />}
         meta={
@@ -808,129 +897,165 @@ export function LabDetail({ id }: { id: string }) {
             <span>{l.lab}</span>
           </>
         }
-        actions={
-          canEdit &&
-          next && (
-            <button
-              type="button"
-              className="ds-btn ds-btn-primary ds-btn-sm"
-              onClick={() =>
-                l.status === 'Sample taken' ? enter.open(true) : act(admin.advanceLab(l.id))
-              }
-            >
-              {next}
-            </button>
-          )
-        }
+        actions={action}
       />
-      {flagged.length > 0 && l.status === 'Resulted' && (
+      {l.status === 'Awaiting payment' && !open && (
         <div className="ds-alert ds-warning mb-4">
-          <Ico name="i-warning" />
+          <Ico name="i-lock-simple" />
           <div className="ds-grow">
-            <b>{flagged.length} marker(s) out of range</b>
+            <b>Waiting for the test invoice</b>
+            <p>The requisition is raised only after the {zar(l.price)} test invoice is paid.</p>
+          </div>
+        </div>
+      )}
+      {l.gateOverride && (
+        <div className="ds-alert ds-info mb-4">
+          <Ico name="i-lock-key" />
+          <div className="ds-grow">
+            <b>Payment gate overridden by {l.gateOverride.by}</b>
             <p>
-              {flagged.map((m) => m.name).join(', ')}. {pr?.name} was notified to review.
+              {l.gateOverride.reason} · {dateTime(l.gateOverride.at)}
             </p>
           </div>
         </div>
       )}
+      {flagged.length > 0 && l.status === 'Result in' && (
+        <div className="ds-alert ds-warning mb-4">
+          <Ico name="i-warning" />
+          <div className="ds-grow">
+            <b>{flagged.length} marker(s) out of range</b>
+            <p>{flagged.map((m) => m.name).join(', ')}. Send the result to Justin to review.</p>
+          </div>
+        </div>
+      )}
+      <Card title="Progress" className="mb-4">
+        <ol className="ds-steps-num aw-progress">
+          {LAB_STEPS.map((label, i) => (
+            <Fragment key={label}>
+              {i > 0 && <i className={cn('ds-sep', i < step && 'ds-done')} aria-hidden="true" />}
+              <li
+                className={cn(i < step ? 'ds-done' : i === step && 'ds-now')}
+                aria-current={i === step ? 'step' : undefined}
+              >
+                <span className="ds-n">{i < step ? <Ico name="i-check" /> : i + 1}</span>
+                <span>{label}</span>
+              </li>
+            </Fragment>
+          ))}
+        </ol>
+      </Card>
       <div className="aw-split">
-        <Card title="Results" isPadded={l.markers.length === 0}>
-          {l.markers.length === 0 ? (
-            <Empty
-              icon="i-flask"
-              title="No results yet"
-              body={
-                l.status === 'Ordered'
-                  ? 'Waiting for the patient to give a sample.'
-                  : 'The sample is with the lab. Results usually take 1 to 3 days.'
-              }
-            />
-          ) : (
-            <table className="ds-table ds-compact">
-              <thead>
-                <tr>
-                  <th>Marker</th>
-                  <th className="ds-r">Result</th>
-                  <th>Reference range</th>
-                  <th>Flag</th>
-                </tr>
-              </thead>
-              <tbody>
-                {l.markers.map((m) => (
-                  <tr key={m.name}>
-                    <td className="ds-w-500">{m.name}</td>
-                    <td className="ds-r ds-num">{m.result}</td>
-                    <td className="ds-num ds-c-2">{m.range}</td>
-                    <td>
-                      {m.flag === 'Normal' ? (
-                        <Status value="Normal" tone="success" />
-                      ) : (
-                        <Status value={m.flag} tone={m.flag === 'High' ? 'danger' : 'warning'} />
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </Card>
         <div className="aw-stack">
-          <Card title="Progress">
-            <Timeline
-              items={[
-                { title: 'Test ordered', at: dateTime(l.ordered) },
-                {
-                  title: 'Sample taken',
-                  at: l.sampled ? dateTime(l.sampled) : undefined,
-                  isDone: !!l.sampled,
-                  tone: l.sampled ? undefined : 'muted',
-                },
-                {
-                  title: 'Results received',
-                  at: l.resulted ? dateTime(l.resulted) : undefined,
-                  isDone: !!l.resulted,
-                  tone: l.resulted ? undefined : 'muted',
-                },
-                {
-                  title: l.reviewedBy ? `Reviewed by ${l.reviewedBy}` : 'Reviewed',
-                  isDone: !!l.reviewedBy,
-                  tone: l.reviewedBy ? undefined : 'muted',
-                },
-              ]}
-            />
+          <Card title="Result" isPadded={l.markers.length === 0}>
+            {l.markers.length === 0 ? (
+              l.resultFile ? (
+                <p className="ds-t-14 ds-c-2">The result is in the uploaded file.</p>
+              ) : (
+                <Empty
+                  icon="i-flask"
+                  title="No result yet"
+                  body="The result is uploaded here when the lab sends it."
+                />
+              )
+            ) : (
+              <table className="ds-table">
+                <thead>
+                  <tr>
+                    <th>Marker</th>
+                    <th className="ds-r">Result</th>
+                    <th>Reference range</th>
+                    <th>Flag</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {l.markers.map((m) => (
+                    <tr key={m.name}>
+                      <td className="ds-w-500">{m.name}</td>
+                      <td className="ds-r ds-num">{m.result}</td>
+                      <td className="ds-num ds-c-2">{m.range}</td>
+                      <td>
+                        {m.flag === 'Normal' ? (
+                          <Status value="Normal" tone="success" />
+                        ) : (
+                          <Status value={m.flag} tone={m.flag === 'High' ? 'danger' : 'warning'} />
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </Card>
+          {l.resultFile && (
+            <Card title="Result file">
+              <div className="ds-file-row">
+                <span className="ds-ico-tile ds-sm">
+                  <Ico name="i-file-text" />
+                </span>
+                <div className="ds-grow">
+                  <b className="ds-t-14 ds-w-500 block">{l.resultFile.name}</b>
+                  <span className="ds-t-12 ds-c-3">{l.resultFile.size}</span>
+                </div>
+                {l.sentAt && <Status value="Sent to Justin" />}
+              </div>
+            </Card>
+          )}
+        </div>
+        <div className="aw-stack">
           <Card title="Test">
             <Dl
               rows={[
-                ['Status', <Status key="s" value={l.status} />],
+                [
+                  'Invoice',
+                  <Status
+                    key="i"
+                    value={l.invoicePaid ? 'Paid' : l.gateOverride ? 'Overridden' : 'Unpaid'}
+                    tone={l.invoicePaid ? 'success' : l.gateOverride ? 'info' : 'warning'}
+                  />,
+                ],
+                ['Price', zar(l.price)],
                 ['Lab', l.lab],
+                ['Requisition', l.requisitionRef ?? '—'],
+                [
+                  'Route',
+                  l.route === 'Clinic'
+                    ? `Clinic${l.clinicAt ? `, ${dateTime(l.clinicAt)}` : ''}`
+                    : l.route === 'Kit'
+                      ? `Kit${l.dispatchedAt ? `, sent ${date(l.dispatchedAt)}` : ''}`
+                      : '—',
+                ],
                 ['Ordered by', pr?.name],
-                ['Ordered', date(l.ordered)],
-                ['Resulted', date(l.resulted)],
+                ['Sent to Justin', l.sentAt ? dateTime(l.sentAt) : '—'],
               ]}
             />
           </Card>
           {pt && (
             <Card title="Patient">
-              <Person
-                name={pt.name}
-                sub={`${pt.sex}, ${pt.age}`}
-                href={`/admin/patients/${pt.id}`}
-              />
+              <Person name={pt.name} sub={pt.email} href={`/admin/patients/${pt.id}`} />
             </Card>
           )}
         </div>
       </div>
-      <EnterResults open={enter.isOpen} onClose={enter.close} lab={l} />
+      <Requisition open={req.isOpen} onClose={req.close} lab={l} />
+      <BookClinic open={clinic.isOpen} onClose={clinic.close} lab={l} />
+      <EnterResults open={result.isOpen} onClose={result.close} lab={l} />
+      <Confirm
+        open={gate.isOpen}
+        onClose={gate.close}
+        title="Override the payment gate?"
+        intro="The requisition can be raised before the test invoice is paid. Only you can do this, and the reason is kept in the audit log."
+        confirmLabel="Override gate"
+        tone="warning"
+        icon="i-lock-key"
+        reasonLabel="Reason"
+        onConfirm={(r) => flow.overrideGate('lab', l.id, r)}
+      />
     </ClinicalGate>
   );
 }
 
-const EnterResults = whenOpen(EnterResultsInner);
-
-function EnterResultsInner({
-  open,
+const Requisition = whenOpen(RequisitionInner);
+function RequisitionInner({
   onClose,
   lab,
 }: {
@@ -939,25 +1064,18 @@ function EnterResultsInner({
   lab: LabResult;
 }) {
   const act = useAct();
-  const blank = (): Marker => ({ name: '', result: '', range: '', flag: 'Normal' });
-  const [rows, setRows] = useState<Marker[]>([blank()]);
+  const [ref, setRef] = useState('');
+  const [route, setRoute] = useState<'Kit' | 'Clinic'>('Kit');
   const [error, setError] = useState<string>();
-  const set = (i: number, patch: Partial<Marker>) =>
-    setRows((r) => r.map((m, j) => (j === i ? { ...m, ...patch } : m)));
   return (
     <Modal
-      open={open}
+      open
       onClose={onClose}
-      title={`Enter results for ${lab.test}`}
-      intro={`From ${lab.lab}. Copy each marker as it appears on the lab report.`}
-      icon="i-flask"
-      width={680}
+      title="Raise the lab requisition"
+      intro={`${lab.test} at ${lab.lab}. Choose a home kit or a clinic visit.`}
+      icon="i-file-text"
       onSubmit={() => {
-        const filled = rows.filter((m) => m.name.trim() || m.result.trim());
-        if (!filled.length) return setError('Add at least one marker.');
-        if (filled.some((m) => !m.name.trim() || !m.result.trim()))
-          return setError('Every marker needs a name and a result.');
-        const res = admin.advanceLab(lab.id, filled);
+        const res = flow.raiseRequisition(lab.id, ref, route);
         if (res.ok) {
           act(res);
           onClose();
@@ -969,11 +1087,172 @@ function EnterResultsInner({
             Cancel
           </button>
           <button type="submit" className="ds-btn ds-btn-primary">
-            Save results
+            Raise requisition
           </button>
         </>
       }
     >
+      <div className="ds-field">
+        <label htmlFor="rq-r">Requisition number</label>
+        <input
+          id="rq-r"
+          className="ds-input ds-num uppercase"
+          placeholder="LAN-RQ-00000"
+          value={ref}
+          aria-invalid={!!error || undefined}
+          onChange={(e) => (setRef(e.target.value), setError(undefined))}
+        />
+      </div>
+      <fieldset className="ds-field">
+        <legend className="ds-f-label">Sample collection</legend>
+        <Seg
+          label="Sample collection"
+          value={route}
+          onChange={setRoute}
+          options={[
+            { value: 'Kit', label: 'Home kit' },
+            { value: 'Clinic', label: 'Clinic visit' },
+          ]}
+        />
+      </fieldset>
+      <FormError error={error} />
+    </Modal>
+  );
+}
+
+const BookClinic = whenOpen(BookClinicInner);
+function BookClinicInner({ onClose, lab }: { open: boolean; onClose: () => void; lab: LabResult }) {
+  const act = useAct();
+  const [at, setAt] = useState('');
+  const [error, setError] = useState<string>();
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title="Book the clinic"
+      intro={`Book the ${lab.lab} clinic visit for the sample.`}
+      icon="i-calendar-blank"
+      onSubmit={() => {
+        const res = flow.dispatchOrBook(lab.id, at);
+        if (res.ok) {
+          act(res);
+          onClose();
+        } else setError(res.error);
+      }}
+      footer={
+        <>
+          <button type="button" className="ds-btn ds-btn-secondary" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className="ds-btn ds-btn-primary">
+            Book clinic
+          </button>
+        </>
+      }
+    >
+      <div className="ds-field">
+        <label htmlFor="bc-a">Appointment</label>
+        <input
+          id="bc-a"
+          type="datetime-local"
+          className="ds-input"
+          value={at}
+          aria-invalid={!!error || undefined}
+          onChange={(e) => (setAt(e.target.value), setError(undefined))}
+        />
+      </div>
+      <FormError error={error} />
+    </Modal>
+  );
+}
+
+const EnterResults = whenOpen(EnterResultsInner);
+
+function EnterResultsInner({
+  onClose,
+  lab,
+}: {
+  open: boolean;
+  onClose: () => void;
+  lab: LabResult;
+}) {
+  const act = useAct();
+  const blank = (): Marker => ({ name: '', result: '', range: '', flag: 'Normal' });
+  const [rows, setRows] = useState<Marker[]>([blank()]);
+  const [file, setFile] = useState<{ name: string; size: string } | null>(null);
+  const [error, setError] = useState<string>();
+  const set = (i: number, patch: Partial<Marker>) =>
+    setRows((r) => r.map((m, j) => (j === i ? { ...m, ...patch } : m)));
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={`Result for ${lab.test}`}
+      intro={`Upload the ${lab.lab} report. Add markers so out-of-range values are flagged for Justin.`}
+      icon="i-flask"
+      width={680}
+      onSubmit={() => {
+        const filled = rows.filter((m) => m.name.trim() || m.result.trim());
+        if (filled.some((m) => !m.name.trim() || !m.result.trim()))
+          return setError('Every marker needs a name and a result.');
+        const res = flow.resultIn(lab.id, filled, file ?? undefined);
+        if (res.ok) {
+          act(res);
+          onClose();
+        } else setError(res.error);
+      }}
+      footer={
+        <>
+          <button type="button" className="ds-btn ds-btn-secondary" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className="ds-btn ds-btn-primary">
+            Save result
+          </button>
+        </>
+      }
+    >
+      {file ? (
+        <div className="ds-file-row">
+          <span className="ds-ico-tile ds-sm">
+            <Ico name="i-file-text" />
+          </span>
+          <div className="ds-grow">
+            <b className="ds-t-14 ds-w-500 block">{file.name}</b>
+            <span className="ds-t-12 ds-c-3">{file.size}</span>
+          </div>
+          <button
+            type="button"
+            className="ds-btn ds-btn-ghost ds-btn-icon ds-btn-sm"
+            aria-label="Remove file"
+            onClick={() => setFile(null)}
+          >
+            <Ico name="i-x" />
+          </button>
+        </div>
+      ) : (
+        <label className="ds-drop">
+          <span className="ds-ico-tile ds-lg">
+            <Ico name="i-cloud-arrow-up" />
+          </span>
+          <span className="ds-t-14 ds-w-500">
+            Upload the lab report or <span className="ds-link">browse</span>
+          </span>
+          <span className="ds-t-12 ds-c-3">PDF, JPG or PNG up to 20 MB</span>
+          <input
+            type="file"
+            accept="application/pdf,image/png,image/jpeg"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (!f) return;
+              if (f.size > 20 * 1024 * 1024) return setError('The file is over 20 MB.');
+              setFile({ name: f.name, size: `${Math.max(1, Math.round(f.size / 1024))} KB` });
+              setError(undefined);
+            }}
+          />
+        </label>
+      )}
       {rows.map((m, i) => (
         <div
           key={i}

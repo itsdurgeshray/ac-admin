@@ -9,6 +9,10 @@ import {
   FileText,
   FlaskConical,
   HandCoins,
+  UserPlus,
+  Factory,
+  FileX2,
+  KeyRound,
   House,
   Headset,
   Layers,
@@ -71,6 +75,18 @@ export const NAV: { group: string; items: NavItem[] }[] = [
     ],
   },
   {
+    group: 'Enrolment',
+    items: [
+      {
+        href: '/admin/enrolments',
+        label: 'Leads and enrolments',
+        icon: UserPlus,
+        module: 'enrolment',
+        count: (s) => attention(s).enrolments.length,
+      },
+    ],
+  },
+  {
     group: 'Sales',
     items: [
       {
@@ -118,6 +134,21 @@ export const NAV: { group: string; items: NavItem[] }[] = [
         count: (s) => attention(s).refunds.length,
         tone: 'danger',
       },
+      {
+        href: '/admin/supplier-payments',
+        label: 'Supplier payments',
+        icon: Factory,
+        module: 'payouts',
+        count: (s) => attention(s).batches.length + attention(s).unmatched.length,
+      },
+      {
+        href: '/admin/cancellations',
+        label: 'Cancellations',
+        icon: FileX2,
+        module: 'refunds',
+        count: (s) => attention(s).cancellations.length,
+        tone: 'danger',
+      },
     ],
   },
   {
@@ -148,7 +179,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
         icon: FileText,
         module: 'prescriptions',
       },
-      { href: '/admin/lab-results', label: 'Lab results', icon: FlaskConical, module: 'labs' },
+      { href: '/admin/lab-results', label: 'Diagnostics', icon: FlaskConical, module: 'labs' },
     ],
   },
   {
@@ -194,6 +225,13 @@ export const NAV: { group: string; items: NavItem[] }[] = [
         module: 'team',
       },
       { href: '/admin/audit-log', label: 'Audit log', icon: ScrollText, module: 'audit' },
+      {
+        href: '/admin/access',
+        label: 'Access and control',
+        icon: KeyRound,
+        module: 'settings',
+        count: (s) => attention(s).dataRequests.length,
+      },
     ],
   },
 ];
@@ -331,6 +369,7 @@ function Frame({ children }: { children: React.ReactNode }) {
         practitioners: s.practitioners,
         products: s.products,
         'email-templates': s.templates,
+        enrolments: s.enrolments,
       };
       out.push({ label: named[parts[1]]?.find((r) => r.id === id)?.name ?? id });
     }
@@ -658,6 +697,12 @@ const QUICK = [
     icon: 'i-receipt' as IconName,
     href: '/admin/refunds?new=1',
     module: 'refunds',
+  },
+  {
+    label: 'New lead',
+    icon: 'i-user' as IconName,
+    href: '/admin/enrolments?new=1',
+    module: 'enrolment',
   },
   {
     label: 'Create shipment',

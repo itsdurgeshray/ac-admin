@@ -5,7 +5,19 @@ export type Tone = 'success' | 'info' | 'warning' | 'danger' | 'neutral';
 export type OrderType = 'Pack' | 'Treatment';
 export type PaymentState = 'Paid' | 'Pending' | 'Failed' | 'Refunded' | 'Partially refunded';
 export type Fulfilment =
-  'Not needed' | 'To pack' | 'Packed' | 'Shipped' | 'Delivered' | 'Delivery problem' | 'Cancelled';
+  | 'Not needed'
+  | 'Awaiting payment'
+  | 'To order'
+  | 'Ordered'
+  | 'Compounding'
+  | 'Packed'
+  | 'Shipped'
+  | 'Delivered'
+  | 'Delivery problem'
+  | 'Cancelled';
+
+/** A founder-only release of a payment gate, always with a reason */
+export type GateOverride = { by: string; at: string; reason: string };
 
 export type OrderItem = { productId: string; qty: number; unit: number };
 export type Order = {
@@ -24,6 +36,15 @@ export type Order = {
   prescriptionId?: string;
   shipmentId?: string;
   address: string;
+  /* Procurement */
+  supplier?: string;
+  orderedAt?: string;
+  isBespoke?: boolean;
+  readyBy?: string;
+  gateOverride?: GateOverride;
+  /** Set on the follow-up quote created when a line could not be supplied in full */
+  followUpOf?: string;
+  reducedNote?: string;
 };
 
 export type ShipmentStatus =
@@ -188,7 +209,14 @@ export type Prescription = {
   voidReason?: string;
 };
 
-export type LabStatus = 'Ordered' | 'Sample taken' | 'Resulted' | 'Reviewed';
+export type LabStatus =
+  | 'Awaiting payment'
+  | 'Requisition raised'
+  | 'Kit dispatched'
+  | 'Clinic booked'
+  | 'Sample received'
+  | 'Result in'
+  | 'Sent to Justin';
 export type Marker = {
   name: string;
   result: string;
@@ -207,6 +235,16 @@ export type LabResult = {
   reviewedBy?: string;
   status: LabStatus;
   markers: Marker[];
+  /* Diagnostics admin */
+  price: number;
+  invoicePaid: boolean;
+  gateOverride?: GateOverride;
+  requisitionRef?: string;
+  route?: 'Kit' | 'Clinic';
+  dispatchedAt?: string;
+  clinicAt?: string;
+  resultFile?: { name: string; size: string };
+  sentAt?: string;
 };
 
 export type Product = {
@@ -311,6 +349,8 @@ export type Member = {
   invitedBy?: string;
   invitedAt?: string;
   deactivateReason?: string;
+  /** Founder: the only person who can release supplier batches and override payment gates */
+  isFounder?: boolean;
 };
 
 export type PermAction = 'view' | 'create' | 'edit' | 'remove' | 'export' | 'approve';
@@ -366,4 +406,126 @@ export type AdminState = {
   audit: AuditEntry[];
   orderNotes: Record<string, Note[]>;
   readNotifications: string[];
+  enrolments: Enrolment[];
+  supplierInvoices: SupplierInvoice[];
+  batches: PaymentBatch[];
+  cancellations: Cancellation[];
+  dataRequests: DataRequest[];
+  overrides: OverrideLog[];
+  settings: { supplierCheck: 'Before quote' | 'After payment' };
+};
+
+/* ---------- AC workflow (Miro: 3 · Admin workflow) ---------- */
+
+export type EnrolmentStage =
+  | 'Lead'
+  | 'Quoted'
+  | 'Contract sent'
+  | 'Contract signed'
+  | 'Invoiced'
+  | 'Part paid'
+  | 'Active'
+  | 'Cancelled'
+  | 'Lost';
+export type EnrolPayment = {
+  id: string;
+  at: string;
+  method: 'Paystack' | 'FNB' | 'Wise';
+  amount: number;
+  reference: string;
+  recordedBy: string;
+};
+export type SessionBooking = {
+  id: string;
+  at: string;
+  status: 'Booked' | 'Attended' | 'Cancelled';
+};
+export type Enrolment = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  source: string;
+  created: string;
+  owner: string;
+  stage: EnrolmentStage;
+  lostReason?: string;
+  quote?: {
+    ref: string;
+    termMonths: number;
+    amount: number;
+    sessions: number;
+    issuedAt: string;
+    suppliersChecked?: boolean;
+  };
+  contract?: { sentAt: string; signedAt?: string };
+  invoice?: { ref: string; amount: number; issuedAt: string; payLink: string };
+  payments: EnrolPayment[];
+  patientId?: string;
+  booking?: { code: string; failedAttempts: number; lockedUntil?: string; issuedAt: string };
+  sessions: { total: number; bookings: SessionBooking[] };
+  history: { at: string; label: string; by: string }[];
+};
+
+export type SupplierInvoiceStatus = 'Unmatched' | 'Matched' | 'In batch' | 'Paid';
+export type SupplierInvoice = {
+  id: string;
+  supplier: string;
+  ref: string;
+  amount: number;
+  received: string;
+  orderId?: string;
+  status: SupplierInvoiceStatus;
+  batchId?: string;
+  returnedReason?: string;
+  zohoRef?: string;
+};
+export type PaymentBatch = {
+  id: string;
+  invoiceIds: string[];
+  createdBy: string;
+  createdAt: string;
+  status: 'Awaiting release' | 'Released' | 'Returned';
+  decidedBy?: string;
+  decidedAt?: string;
+  returnReason?: string;
+};
+
+export type CancellationStatus = 'Notice received' | 'Awaiting approval' | 'Refunded' | 'Declined';
+export type Cancellation = {
+  id: string;
+  enrolmentId: string;
+  noticeAt: string;
+  channel: 'Email' | 'Letter' | 'Portal';
+  noticeText: string;
+  cpaApplies: boolean;
+  contractValue: number;
+  usedValue: number;
+  charge: number;
+  status: CancellationStatus;
+  preparedBy?: string;
+  decidedBy?: string;
+  decidedAt?: string;
+  declineReason?: string;
+  zohoRef?: string;
+};
+
+export type DataRequest = {
+  id: string;
+  patientId: string;
+  kind: 'Access' | 'Deletion';
+  received: string;
+  status: 'Open' | 'Fulfilled' | 'Refused';
+  note?: string;
+  closedAt?: string;
+  closedBy?: string;
+};
+
+export type OverrideLog = {
+  id: string;
+  at: string;
+  by: string;
+  record: string;
+  gate: string;
+  reason: string;
 };

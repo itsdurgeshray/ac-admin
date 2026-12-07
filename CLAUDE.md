@@ -15,7 +15,7 @@ npm run dev
 ```
 
 Open http://localhost:5193 and sign in with a team email such as `thabo@autonomicwellness.co.za`
-(Super admin), `sipho@autonomicwellness.co.za` (Finance) or `bongi@autonomicwellness.co.za` (Support).
+(Super admin), `justin@autonomicwellness.co.za` (Super admin and founder), `sipho@autonomicwellness.co.za` (Finance) or `bongi@autonomicwellness.co.za` (Support).
 Any 6 digit code passes the two-step check in this prototype.
 
 ## How it is put together

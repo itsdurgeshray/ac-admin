@@ -59,7 +59,31 @@ const TONES: Record<string, Tone> = {
   Packed: 'info',
   Received: 'info',
   Sent: 'info',
-  'Sample taken': 'info',
+  'Sample received': 'info',
+  'Awaiting payment': 'warning',
+  'Requisition raised': 'info',
+  'Kit dispatched': 'info',
+  'Clinic booked': 'info',
+  'Result in': 'warning',
+  'Sent to Justin': 'success',
+  'To order': 'warning',
+  Compounding: 'info',
+  Lead: 'neutral',
+  Quoted: 'info',
+  'Contract sent': 'info',
+  'Contract signed': 'info',
+  Invoiced: 'warning',
+  'Part paid': 'warning',
+  Lost: 'neutral',
+  Unmatched: 'warning',
+  Matched: 'info',
+  'In batch': 'info',
+  'Awaiting release': 'warning',
+  Released: 'success',
+  'Notice received': 'warning',
+  Fulfilled: 'success',
+  Refused: 'neutral',
+  Locked: 'danger',
   Customer: 'success',
   Invited: 'info',
   On: 'success',
@@ -67,7 +91,6 @@ const TONES: Record<string, Tone> = {
   'Awaiting approval': 'warning',
   'Awaiting patient': 'warning',
   Requested: 'warning',
-  'To pack': 'warning',
   'Partially refunded': 'warning',
   'On hold': 'warning',
   Open: 'warning',
@@ -110,7 +133,16 @@ export const toneOf = (status: string): Tone => TONES[status] ?? 'neutral';
 
 /* Work waiting, used by the dashboard, sidebar counts and the notifications panel */
 export function attention(s: AdminState) {
-  const toPack = s.orders.filter((o) => o.fulfilment === 'To pack' || o.fulfilment === 'Packed');
+  const toPack = s.orders.filter((o) => o.fulfilment === 'To order' || o.fulfilment === 'Packed');
+  const enrolments = s.enrolments.filter((e) =>
+    ['Contract signed', 'Invoiced', 'Part paid'].includes(e.stage),
+  );
+  const batches = s.batches.filter((b) => b.status === 'Awaiting release');
+  const cancellations = s.cancellations.filter(
+    (c) => c.status !== 'Refunded' && c.status !== 'Declined',
+  );
+  const dataRequests = s.dataRequests.filter((r) => r.status === 'Open');
+  const unmatched = s.supplierInvoices.filter((i) => i.status === 'Unmatched');
   const refunds = s.refunds.filter((r) => r.status === 'Awaiting approval');
   const delivery = s.shipments.filter(
     (sh) =>
@@ -123,7 +155,21 @@ export function attention(s: AdminState) {
   const tickets = s.tickets.filter((t) => t.status === 'Open');
   const returns = s.returns.filter((r) => r.status === 'Requested');
   const payouts = s.payouts.filter((p) => p.status === 'Pending');
-  return { toPack, refunds, delivery, payments, verifications, tickets, returns, payouts };
+  return {
+    toPack,
+    refunds,
+    delivery,
+    payments,
+    verifications,
+    tickets,
+    returns,
+    payouts,
+    enrolments,
+    batches,
+    cancellations,
+    dataRequests,
+    unmatched,
+  };
 }
 
 export type Notice = {
@@ -192,6 +238,33 @@ export function notices(s: AdminState): Notice[] {
         href: `/admin/products/${p.id}`,
         at: p.history[p.history.length - 1]?.at ?? '',
       })),
+    ...a.batches.map((b) => ({
+      id: `n-${b.id}`,
+      tone: 'warning' as Tone,
+      title: `Supplier batch ${b.id} waiting for Justin`,
+      detail: `${b.invoiceIds.length} invoices · prepared by ${b.createdBy}`,
+      href: '/admin/supplier-payments',
+      at: b.createdAt,
+    })),
+    ...a.cancellations.map((c) => ({
+      id: `n-${c.id}-${c.status}`,
+      tone: 'warning' as Tone,
+      title:
+        c.status === 'Awaiting approval'
+          ? `Cancellation ${c.id} needs approval`
+          : `Cancellation notice ${c.id} to process`,
+      detail: `Refund due by ${new Date(c.noticeAt).toLocaleDateString('en-GB')} + 20 working days`,
+      href: '/admin/cancellations',
+      at: c.noticeAt,
+    })),
+    ...a.dataRequests.map((r) => ({
+      id: `n-${r.id}`,
+      tone: 'info' as Tone,
+      title: `POPIA ${r.kind.toLowerCase()} request ${r.id}`,
+      detail: 'Respond within 30 days',
+      href: '/admin/access',
+      at: r.received,
+    })),
   ];
   return list.sort((x, y) => y.at.localeCompare(x.at));
 }

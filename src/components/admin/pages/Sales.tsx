@@ -14,6 +14,7 @@ import {
   FormError,
   Ico,
   Modal,
+  Seg,
   PageHeader,
   Person,
   RecordLink,
@@ -28,6 +29,7 @@ import { cn } from '@/lib/cn';
 import { date, dateTime, daysBetween, zar } from '@/lib/admin/format';
 import { byId, orderSubtotal, orderTotal } from '@/lib/admin/select';
 import { admin, can, hasSpecial, parseTrackingLink, refundable, useAdmin } from '@/lib/admin/store';
+import { flow, isFounder } from '@/lib/admin/workflow';
 import type { Order, ReturnRequest, Shipment } from '@/lib/admin/types';
 
 /* ---------- Orders ---------- */
@@ -54,7 +56,12 @@ export function OrdersList() {
         searchPlaceholder="Search order, patient, email, phone or tracking"
         views={[
           { value: 'all', label: 'All' },
-          { value: 'pack', label: 'To pack', test: (o) => o.fulfilment === 'To pack' },
+          { value: 'pack', label: 'To order', test: (o) => o.fulfilment === 'To order' },
+          {
+            value: 'supplier',
+            label: 'With supplier',
+            test: (o) => o.fulfilment === 'Ordered' || o.fulfilment === 'Compounding',
+          },
           { value: 'ship', label: 'To ship', test: (o) => o.fulfilment === 'Packed' },
           {
             value: 'problem',
@@ -169,6 +176,10 @@ export function OrderDetail({ id }: { id: string }) {
   const [note, setNote] = useState('');
   const cancel = useDialog();
   const ship = useDialog();
+  const supplierDlg = useDialog();
+  const reduceDlg = useDialog();
+  const payDlg = useDialog();
+  const gateDlg = useDialog();
   if (!o) return <NotFoundRecord kind="Order" id={id} href="/admin/orders" />;
   const p = byId(s.patients, o.patientId);
   const pr = byId(s.practitioners, o.practitionerId);
@@ -176,23 +187,38 @@ export function OrderDetail({ id }: { id: string }) {
   const sh = byId(s.shipments, o.shipmentId);
   const notes = s.orderNotes[o.id] ?? [];
   const isPhysical = o.type === 'Treatment';
-  const steps = ['Paid', 'Packed', 'Shipped', 'Delivered'] as const;
+  const steps = [
+    'Paid',
+    o.isBespoke ? 'Compounding' : 'Ordered',
+    'Ready',
+    'Collected',
+    'Delivered',
+  ] as const;
   const reached =
     o.fulfilment === 'Delivered'
-      ? 4
+      ? 5
       : o.fulfilment === 'Shipped' || o.fulfilment === 'Delivery problem'
-        ? 3
+        ? 4
         : o.fulfilment === 'Packed'
-          ? 2
-          : o.payment === 'Paid' || o.payment.includes('efund')
-            ? 1
-            : 0;
+          ? 3
+          : o.fulfilment === 'Ordered' || o.fulfilment === 'Compounding'
+            ? 2
+            : o.payment === 'Paid' || o.payment.includes('efund') || o.gateOverride
+              ? 1
+              : 0;
   const stamps = [
-    pay?.date,
+    pay?.date ?? o.gateOverride?.at,
+    o.orderedAt,
     o.packedAt,
     sh?.shipped,
     sh?.status === 'Delivered' ? sh.lastUpdate : undefined,
   ];
+  const founder = isFounder(s);
+  const canReduce =
+    can(s, 'orders', 'edit') &&
+    isPhysical &&
+    o.items.length > 0 &&
+    ['To order', 'Ordered', 'Compounding', 'Packed'].includes(o.fulfilment);
   const canEdit = can(s, 'orders', 'edit');
   const canCancel =
     canEdit &&
@@ -222,14 +248,55 @@ export function OrderDetail({ id }: { id: string }) {
                 View prescription
               </Link>
             )}
-            {canEdit && o.fulfilment === 'To pack' && (
+            {canEdit && o.fulfilment === 'Awaiting payment' && (
+              <>
+                {founder && (
+                  <button
+                    type="button"
+                    className="ds-btn ds-btn-secondary ds-btn-sm"
+                    onClick={() => gateDlg.open(true)}
+                  >
+                    <Ico name="i-lock-key" />
+                    Override gate
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="ds-btn ds-btn-primary ds-btn-sm"
+                  onClick={() => payDlg.open(true)}
+                >
+                  <Ico name="i-credit-card" />
+                  Record payment
+                </button>
+              </>
+            )}
+            {canReduce && (
+              <button
+                type="button"
+                className="ds-btn ds-btn-secondary ds-btn-sm"
+                onClick={() => reduceDlg.open(true)}
+              >
+                Reduce a line
+              </button>
+            )}
+            {canEdit && o.fulfilment === 'To order' && (
               <button
                 type="button"
                 className="ds-btn ds-btn-primary ds-btn-sm"
-                onClick={() => act(admin.markPacked(o.id))}
+                onClick={() => supplierDlg.open(true)}
               >
                 <Ico name="i-package" />
-                Mark as packed
+                Order from supplier
+              </button>
+            )}
+            {canEdit && (o.fulfilment === 'Ordered' || o.fulfilment === 'Compounding') && (
+              <button
+                type="button"
+                className="ds-btn ds-btn-primary ds-btn-sm"
+                onClick={() => act(flow.receivedFromSupplier(o.id))}
+              >
+                <Ico name="i-package" />
+                Received from supplier
               </button>
             )}
             {canEdit && o.fulfilment === 'Packed' && (
@@ -276,14 +343,63 @@ export function OrderDetail({ id }: { id: string }) {
           </div>
         </div>
       )}
+      {o.followUpOf && (
+        <div className="ds-alert ds-info mb-4">
+          <Ico name="i-info" />
+          <div className="ds-grow">
+            <b>Follow-up quote for {o.followUpOf}</b>
+            <p>
+              The supplier could not fill this line in full the first time. The patient was credited
+              and quoted for the remainder.
+            </p>
+          </div>
+        </div>
+      )}
+      {o.reducedNote && (
+        <div className="ds-alert ds-info mb-4">
+          <Ico name="i-info" />
+          <div className="ds-grow">
+            <b>A line was reduced</b>
+            <p>
+              {o.reducedNote}. The difference went to the patient wallet and the remainder was
+              quoted separately.
+            </p>
+          </div>
+        </div>
+      )}
+      {o.gateOverride && o.payment !== 'Paid' && (
+        <div className="ds-alert ds-warning mb-4">
+          <Ico name="i-lock-key" />
+          <div className="ds-grow">
+            <b>Payment gate overridden by {o.gateOverride.by}</b>
+            <p>
+              {o.gateOverride.reason} · {dateTime(o.gateOverride.at)}
+            </p>
+          </div>
+        </div>
+      )}
+      {o.fulfilment === 'Compounding' && o.readyBy && (
+        <div className="ds-alert ds-info mb-4">
+          <Ico name="i-clock" />
+          <div className="ds-grow">
+            <b>Compounding at {o.supplier}</b>
+            <p>Bespoke items take about 28 working days. Expected ready by {date(o.readyBy)}.</p>
+          </div>
+        </div>
+      )}
+      {(o.fulfilment === 'Shipped' || o.fulfilment === 'Delivered') && (
+        <p className="ds-t-12 ds-c-3 mb-4">
+          Autonomic Coaching is not responsible for the parcel after the courier collects it.
+        </p>
+      )}
       {o.payment === 'Failed' || o.payment === 'Pending' ? (
         <div className="ds-alert ds-warning mb-4">
           <Ico name="i-warning" />
           <div className="ds-grow">
             <b>{o.payment === 'Failed' ? 'The payment failed' : 'Waiting for payment'}</b>
             <p>
-              Nothing is packed or shipped until the patient pays. They were sent the failed payment
-              email.
+              Nothing is ordered from the supplier until the intervention invoice is paid.
+              {o.gateOverride ? ' Justin overrode the gate for this order.' : ''}
             </p>
           </div>
         </div>
@@ -533,6 +649,20 @@ export function OrderDetail({ id }: { id: string }) {
         onConfirm={(r) => admin.cancelOrder(o.id, r, true)}
       />
       <CreateShipment open={ship.isOpen} onClose={ship.close} preselect={[o.id]} />
+      <SupplierOrder open={supplierDlg.isOpen} onClose={supplierDlg.close} orderId={o.id} />
+      <ReduceLine open={reduceDlg.isOpen} onClose={reduceDlg.close} orderId={o.id} />
+      <RecordOrderPayment open={payDlg.isOpen} onClose={payDlg.close} orderId={o.id} />
+      <Confirm
+        open={gateDlg.isOpen}
+        onClose={gateDlg.close}
+        title="Override the payment gate?"
+        intro="The order can go to the supplier before the intervention invoice is paid. Only you can do this, and the reason is kept in the audit log."
+        confirmLabel="Override gate"
+        tone="warning"
+        icon="i-lock-key"
+        reasonLabel="Reason"
+        onConfirm={(r) => flow.overrideGate('order', o.id, r)}
+      />
     </>
   );
 }
@@ -1357,6 +1487,229 @@ function RefundReturn({ r, onClose }: { r: ReturnRequest | null; onClose: () => 
           </label>
         </div>
       </fieldset>
+      <FormError error={error} />
+    </Modal>
+  );
+}
+
+const SUPPLIERS = ['Aspen', 'Adcock', 'Clicks', 'Dis-Chem', 'Compounding pharmacy'];
+
+const SupplierOrder = whenOpen(SupplierOrderInner);
+function SupplierOrderInner({
+  onClose,
+  orderId,
+}: {
+  open: boolean;
+  onClose: () => void;
+  orderId: string;
+}) {
+  const act = useAct();
+  const [supplier, setSupplier] = useState('');
+  const [bespoke, setBespoke] = useState(false);
+  const [error, setError] = useState<string>();
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={`Order ${orderId} from a supplier`}
+      intro="Place the order with the pharmacy or supplier. Bespoke items are compounded first."
+      icon="i-package"
+      onSubmit={() => {
+        const res = flow.placeSupplierOrder(orderId, supplier, bespoke);
+        if (res.ok) {
+          act(res);
+          onClose();
+        } else setError(res.error);
+      }}
+      footer={
+        <>
+          <button type="button" className="ds-btn ds-btn-secondary" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className="ds-btn ds-btn-primary">
+            Place order
+          </button>
+        </>
+      }
+    >
+      <div className="ds-field">
+        <label htmlFor="so-s">Pharmacy or supplier</label>
+        <select
+          id="so-s"
+          className="ds-select"
+          value={supplier}
+          aria-invalid={!!error || undefined}
+          onChange={(e) => (setSupplier(e.target.value), setError(undefined))}
+        >
+          <option value="" disabled>
+            Select
+          </option>
+          {SUPPLIERS.map((x) => (
+            <option key={x}>{x}</option>
+          ))}
+        </select>
+      </div>
+      <label className="ds-check">
+        <input type="checkbox" checked={bespoke} onChange={(e) => setBespoke(e.target.checked)} />
+        <span>
+          Bespoke, needs compounding
+          <small>Adds about 28 working days before it is ready.</small>
+        </span>
+      </label>
+      <FormError error={error} />
+    </Modal>
+  );
+}
+
+const ReduceLine = whenOpen(ReduceLineInner);
+function ReduceLineInner({
+  onClose,
+  orderId,
+}: {
+  open: boolean;
+  onClose: () => void;
+  orderId: string;
+}) {
+  const s = useAdmin();
+  const act = useAct();
+  const o = byId(s.orders, orderId)!;
+  const [pid, setPid] = useState(o.items[0]?.productId ?? '');
+  const [avail, setAvail] = useState('');
+  const [reason, setReason] = useState('');
+  const [error, setError] = useState<string>();
+  const item = o.items.find((i) => i.productId === pid);
+  const missing = item && avail !== '' ? item.qty - Number(avail) : 0;
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title="Reduce a line"
+      intro="Ship what the supplier can provide. The shortfall is credited to the patient wallet and quoted again as a follow-up order."
+      icon="i-package"
+      width={520}
+      onSubmit={() => {
+        const res = flow.reduceLine(orderId, pid, Number(avail === '' ? NaN : avail), reason);
+        if (res.ok) {
+          act(res);
+          onClose();
+        } else setError(res.error);
+      }}
+      footer={
+        <>
+          <button type="button" className="ds-btn ds-btn-secondary" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className="ds-btn ds-btn-primary">
+            Reduce and quote the rest
+          </button>
+        </>
+      }
+    >
+      <div className="ds-field">
+        <label htmlFor="rl-p">Line</label>
+        <select
+          id="rl-p"
+          className="ds-select"
+          value={pid}
+          onChange={(e) => (setPid(e.target.value), setError(undefined))}
+        >
+          {o.items.map((i) => (
+            <option key={i.productId} value={i.productId}>
+              {byId(s.products, i.productId)?.name} · {i.qty} units
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="ds-field">
+        <label htmlFor="rl-a">Units the supplier can provide</label>
+        <input
+          id="rl-a"
+          className="ds-input ds-num"
+          inputMode="numeric"
+          value={avail}
+          aria-invalid={!!error || undefined}
+          onChange={(e) => (setAvail(e.target.value.replace(/\D/g, '')), setError(undefined))}
+        />
+        {item && missing > 0 && (
+          <span className="ds-f-help ds-num">
+            {missing} short · {zar(missing * item.unit)} credited and quoted again
+          </span>
+        )}
+      </div>
+      <div className="ds-field">
+        <label htmlFor="rl-r">Reason</label>
+        <input
+          id="rl-r"
+          className="ds-input"
+          placeholder="For example: out of stock at Aspen until November"
+          value={reason}
+          onChange={(e) => (setReason(e.target.value), setError(undefined))}
+        />
+      </div>
+      <FormError error={error} />
+    </Modal>
+  );
+}
+
+const RecordOrderPayment = whenOpen(RecordOrderPaymentInner);
+function RecordOrderPaymentInner({
+  onClose,
+  orderId,
+}: {
+  open: boolean;
+  onClose: () => void;
+  orderId: string;
+}) {
+  const act = useAct();
+  const [method, setMethod] = useState<'Paystack' | 'FNB' | 'Wise'>('Paystack');
+  const [ref, setRef] = useState('');
+  const [error, setError] = useState<string>();
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title="Record the intervention payment"
+      intro="Paystack payments are confirmed automatically. FNB and Wise transfers are recorded by hand with the bank reference."
+      icon="i-credit-card"
+      onSubmit={() => {
+        const res = flow.recordOrderPayment(orderId, method, ref);
+        if (res.ok) {
+          act(res);
+          onClose();
+        } else setError(res.error);
+      }}
+      footer={
+        <>
+          <button type="button" className="ds-btn ds-btn-secondary" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className="ds-btn ds-btn-primary">
+            Record payment
+          </button>
+        </>
+      }
+    >
+      <fieldset className="ds-field">
+        <legend className="ds-f-label">Paid with</legend>
+        <Seg
+          label="Paid with"
+          value={method}
+          onChange={(v) => (setMethod(v), setError(undefined))}
+          options={['Paystack', 'FNB', 'Wise'] as const}
+        />
+      </fieldset>
+      {method !== 'Paystack' && (
+        <div className="ds-field">
+          <label htmlFor="op-r">Bank reference</label>
+          <input
+            id="op-r"
+            className="ds-input"
+            value={ref}
+            aria-invalid={!!error || undefined}
+            onChange={(e) => (setRef(e.target.value), setError(undefined))}
+          />
+        </div>
+      )}
       <FormError error={error} />
     </Modal>
   );

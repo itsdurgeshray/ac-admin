@@ -1,11 +1,11 @@
-import type { AdminState, PermAction, Role } from '@/lib/admin/types';
+import type { AdminState, Enrolment, PermAction, Role } from '@/lib/admin/types';
 
 /* Demo records taken from the Autonomic Wellness admin designs. Swap for API calls when the backend exists. */
 
 const R = (rands: number) => Math.round(rands * 100);
 const d = (s: string) => new Date(s.replace(' ', 'T') + ':00+02:00').toISOString();
 
-export const SEED_VERSION = 6;
+export const SEED_VERSION = 7;
 
 /* Modules as they appear in the role matrix, grouped like the sidebar */
 export const MODULE_GROUPS: { group: string; modules: { key: string; label: string }[] }[] = [
@@ -15,6 +15,10 @@ export const MODULE_GROUPS: { group: string; modules: { key: string; label: stri
       { key: 'dashboard', label: 'Dashboard' },
       { key: 'reports', label: 'Reports' },
     ],
+  },
+  {
+    group: 'Enrolment',
+    modules: [{ key: 'enrolment', label: 'Leads and enrolments' }],
   },
   {
     group: 'Sales',
@@ -66,7 +70,7 @@ export const MODULE_GROUPS: { group: string; modules: { key: string; label: stri
     modules: [
       { key: 'team', label: 'Team and roles' },
       { key: 'audit', label: 'Audit log' },
-      { key: 'settings', label: 'Settings and integrations' },
+      { key: 'settings', label: 'Access and control' },
     ],
   },
 ];
@@ -165,7 +169,7 @@ export const SEED_ROLES: Role[] = [
     isLocked: false,
     modules: {
       ...pick(
-        ['dashboard', 'orders', 'shipments', 'patients', 'tickets', 'catalogue'],
+        ['dashboard', 'enrolment', 'orders', 'shipments', 'patients', 'tickets', 'catalogue'],
         ['view', 'create', 'edit', 'export'],
       ),
       reports: ['view'],
@@ -183,6 +187,7 @@ export const SEED_ROLES: Role[] = [
       ...pick(['dashboard', 'reports', 'payments', 'refunds', 'wallets', 'payouts'], all()),
       orders: ['view'],
       patients: ['view'],
+      enrolment: ['view', 'edit'],
     },
     special: ['refund-over-limit', 'wallet-adjust', 'wallet-freeze', 'reveal-card'],
     dashboard: 'Finance view',
@@ -220,6 +225,37 @@ export const SEED_ROLES: Role[] = [
 ];
 
 const ev = (...rows: [string, string][]) => rows.map(([at, label]) => ({ at: d(at), label }));
+
+type EnrolExtra = Partial<
+  Omit<Enrolment, 'id' | 'name' | 'email' | 'phone' | 'source' | 'created' | 'stage'>
+>;
+function enrol(
+  id: string,
+  name: string,
+  email: string,
+  phone: string,
+  source: string,
+  created: string,
+  stage: Enrolment['stage'],
+  x: EnrolExtra,
+): Enrolment {
+  return {
+    id,
+    name,
+    email,
+    phone,
+    source,
+    created: d(created),
+    stage,
+    owner: 'Nomsa Pillay',
+    payments: [],
+    sessions: { total: x.quote?.sessions ?? 0, bookings: [] },
+    history: [
+      { at: d(created), label: `Lead created from ${source.toLowerCase()}`, by: 'Nomsa Pillay' },
+    ],
+    ...x,
+  };
+}
 
 export function seedState(): AdminState {
   return {
@@ -283,6 +319,15 @@ export function seedState(): AdminState {
         status: 'Invited',
         invitedBy: 'Thabo Mokoena',
         invitedAt: d('2026-10-10 12:00'),
+      },
+      {
+        id: 'TM-08',
+        name: 'Justin Maguire',
+        email: 'justin@autonomicwellness.co.za',
+        roleId: 'super',
+        status: 'Active',
+        lastActive: d('2026-10-13 07:00'),
+        isFounder: true,
       },
       {
         id: 'TM-07',
@@ -921,7 +966,7 @@ export function seedState(): AdminState {
         discount: 0,
         payment: 'Paid',
         paymentId: 'PAY-88216',
-        fulfilment: 'To pack',
+        fulfilment: 'To order',
         practitionerId: 'PR-04',
         prescriptionId: 'RX-4428',
         address: '18 Coral Tree Way, Gqeberha, 6001',
@@ -1762,7 +1807,10 @@ export function seedState(): AdminState {
         test: 'Full blood count',
         lab: 'Lancet',
         ordered: d('2026-10-13 10:00'),
-        status: 'Ordered',
+        status: 'Awaiting payment',
+        price: R(850),
+        invoicePaid: false,
+
         markers: [],
       },
       {
@@ -1773,7 +1821,12 @@ export function seedState(): AdminState {
         lab: 'Ampath',
         ordered: d('2026-10-12 10:00'),
         sampled: d('2026-10-13 08:00'),
-        status: 'Sample taken',
+        status: 'Sample received',
+        price: R(850),
+        invoicePaid: true,
+        route: 'Kit',
+        requisitionRef: 'AMP-RQ-55102',
+        dispatchedAt: d('2026-10-12 12:00'),
         markers: [],
       },
       {
@@ -1785,7 +1838,13 @@ export function seedState(): AdminState {
         ordered: d('2026-10-10 10:00'),
         sampled: d('2026-10-11 09:00'),
         resulted: d('2026-10-12 11:22'),
-        status: 'Resulted',
+        status: 'Result in',
+        price: R(850),
+        invoicePaid: true,
+        route: 'Clinic',
+        requisitionRef: 'LAN-RQ-88213',
+        clinicAt: d('2026-10-11 09:00'),
+        resultFile: { name: 'LAB-2190-HbA1c.pdf', size: '214 KB' },
         markers: [
           { name: 'Haemoglobin', result: '14.2 g/dL', range: '13.0 – 17.0', flag: 'Normal' },
           { name: 'White cell count', result: '6.1 ×10⁹/L', range: '4.0 – 11.0', flag: 'Normal' },
@@ -1803,7 +1862,14 @@ export function seedState(): AdminState {
         sampled: d('2026-10-06 09:00'),
         resulted: d('2026-10-07 14:00'),
         reviewedBy: 'Dr. Aisha Patel',
-        status: 'Reviewed',
+        status: 'Sent to Justin',
+        price: R(850),
+        invoicePaid: true,
+        route: 'Kit',
+        requisitionRef: 'AMP-RQ-54990',
+        dispatchedAt: d('2026-10-05 12:00'),
+        resultFile: { name: 'LAB-2181-thyroid.pdf', size: '188 KB' },
+        sentAt: d('2026-10-07 16:00'),
         markers: [
           { name: 'TSH', result: '2.1 mIU/L', range: '0.4 – 4.0', flag: 'Normal' },
           { name: 'Free T4', result: '14 pmol/L', range: '12 – 22', flag: 'Normal' },
@@ -1816,7 +1882,11 @@ export function seedState(): AdminState {
         test: 'HbA1c',
         lab: 'Lancet',
         ordered: d('2026-10-01 10:00'),
-        status: 'Ordered',
+        status: 'Requisition raised',
+        price: R(850),
+        invoicePaid: true,
+        route: 'Kit',
+        requisitionRef: 'LAN-RQ-87001',
         markers: [],
       },
     ],
@@ -2216,6 +2286,384 @@ export function seedState(): AdminState {
         risk: 'Low',
       },
     ],
+    enrolments: [
+      enrol(
+        'EN-1001',
+        'Ruan van der Merwe',
+        'ruan.vdm@example.co.za',
+        '+27 82 555 0301',
+        'Website request',
+        '2026-10-13 08:20',
+        'Lead',
+        {},
+      ),
+      enrol(
+        'EN-1002',
+        'Kirsten Adams',
+        'kirsten.adams@example.co.za',
+        '+27 83 555 0302',
+        'Referral',
+        '2026-10-08 10:00',
+        'Quoted',
+        {
+          quote: {
+            ref: 'QT-0412',
+            termMonths: 6,
+            amount: R(36000),
+            sessions: 24,
+            issuedAt: d('2026-10-09 11:00'),
+            suppliersChecked: true,
+          },
+        },
+      ),
+      enrol(
+        'EN-1003',
+        'Daniel Okafor',
+        'daniel.okafor@example.co.za',
+        '+27 84 555 0303',
+        'Podcast',
+        '2026-10-02 09:00',
+        'Contract sent',
+        {
+          quote: {
+            ref: 'QT-0408',
+            termMonths: 3,
+            amount: R(19500),
+            sessions: 12,
+            issuedAt: d('2026-10-03 10:00'),
+            suppliersChecked: true,
+          },
+          contract: { sentAt: d('2026-10-04 09:30') },
+        },
+      ),
+      enrol(
+        'EN-1004',
+        'Lerato Moloi',
+        'lerato.moloi@example.co.za',
+        '+27 81 555 0304',
+        'Website request',
+        '2026-09-20 14:00',
+        'Part paid',
+        {
+          quote: {
+            ref: 'QT-0399',
+            termMonths: 6,
+            amount: R(36000),
+            sessions: 24,
+            issuedAt: d('2026-09-21 10:00'),
+            suppliersChecked: true,
+          },
+          contract: { sentAt: d('2026-09-22 09:00'), signedAt: d('2026-09-23 18:10') },
+          invoice: {
+            ref: 'INV-AC-2201',
+            amount: R(36000),
+            issuedAt: d('2026-09-24 09:00'),
+            payLink: 'https://paystack.com/pay/ac-inv-2201',
+          },
+          payments: [
+            {
+              id: 'EP-01',
+              at: d('2026-09-26 10:00'),
+              method: 'FNB',
+              amount: R(18000),
+              reference: 'FNB 7720 MOLOI',
+              recordedBy: 'Sipho Khumalo',
+            },
+          ],
+        },
+      ),
+      enrol(
+        'EN-1005',
+        'Naledi Dlamini',
+        'naledi.dlamini@example.co.za',
+        '+27 82 555 0142',
+        'Website request',
+        '2026-08-01 09:00',
+        'Active',
+        {
+          patientId: 'PT-2091',
+          quote: {
+            ref: 'QT-0360',
+            termMonths: 6,
+            amount: R(36000),
+            sessions: 24,
+            issuedAt: d('2026-08-01 12:00'),
+            suppliersChecked: true,
+          },
+          contract: { sentAt: d('2026-08-02 09:00'), signedAt: d('2026-08-02 20:15') },
+          invoice: {
+            ref: 'INV-AC-2150',
+            amount: R(36000),
+            issuedAt: d('2026-08-03 09:00'),
+            payLink: 'https://paystack.com/pay/ac-inv-2150',
+          },
+          payments: [
+            {
+              id: 'EP-02',
+              at: d('2026-08-03 11:42'),
+              method: 'Paystack',
+              amount: R(36000),
+              reference: 'PSK_T_88213',
+              recordedBy: 'Paystack',
+            },
+          ],
+          booking: { code: 'AC-4821', failedAttempts: 0, issuedAt: d('2026-08-03 11:43') },
+          sessions: {
+            total: 24,
+            bookings: [
+              { id: 'S-1', at: d('2026-08-12 10:00'), status: 'Attended' },
+              { id: 'S-2', at: d('2026-08-26 10:00'), status: 'Attended' },
+              { id: 'S-3', at: d('2026-09-09 10:00'), status: 'Attended' },
+              { id: 'S-4', at: d('2026-09-23 10:00'), status: 'Cancelled' },
+              { id: 'S-5', at: d('2026-10-21 10:00'), status: 'Booked' },
+            ],
+          },
+        },
+      ),
+      enrol(
+        'EN-1006',
+        'Sipho Ndlovu',
+        'sipho.ndlovu@example.co.za',
+        '+27 83 555 0198',
+        'Referral',
+        '2026-07-10 09:00',
+        'Active',
+        {
+          patientId: 'PT-2088',
+          quote: {
+            ref: 'QT-0331',
+            termMonths: 12,
+            amount: R(60000),
+            sessions: 48,
+            issuedAt: d('2026-07-11 10:00'),
+            suppliersChecked: true,
+          },
+          contract: { sentAt: d('2026-07-12 09:00'), signedAt: d('2026-07-13 08:00') },
+          invoice: {
+            ref: 'INV-AC-2104',
+            amount: R(60000),
+            issuedAt: d('2026-07-14 09:00'),
+            payLink: 'https://paystack.com/pay/ac-inv-2104',
+          },
+          payments: [
+            {
+              id: 'EP-03',
+              at: d('2026-07-16 15:00'),
+              method: 'Wise',
+              amount: R(60000),
+              reference: 'WISE-TR-55129',
+              recordedBy: 'Sipho Khumalo',
+            },
+          ],
+          booking: {
+            code: 'AC-7730',
+            failedAttempts: 5,
+            lockedUntil: d('2026-12-31 23:59'),
+            issuedAt: d('2026-07-16 15:05'),
+          },
+          sessions: {
+            total: 48,
+            bookings: [{ id: 'S-6', at: d('2026-08-01 09:00'), status: 'Attended' }],
+          },
+        },
+      ),
+      enrol(
+        'EN-1007',
+        'Musa Zulu',
+        'musa.zulu@example.co.za',
+        '+27 81 555 0102',
+        'Website request',
+        '2026-06-01 09:00',
+        'Active',
+        {
+          patientId: 'PT-2032',
+          quote: {
+            ref: 'QT-0290',
+            termMonths: 6,
+            amount: R(36000),
+            sessions: 24,
+            issuedAt: d('2026-06-02 10:00'),
+            suppliersChecked: true,
+          },
+          contract: { sentAt: d('2026-06-02 12:00'), signedAt: d('2026-06-03 09:00') },
+          invoice: {
+            ref: 'INV-AC-2031',
+            amount: R(36000),
+            issuedAt: d('2026-06-03 10:00'),
+            payLink: 'https://paystack.com/pay/ac-inv-2031',
+          },
+          payments: [
+            {
+              id: 'EP-04',
+              at: d('2026-06-03 12:00'),
+              method: 'Paystack',
+              amount: R(36000),
+              reference: 'PSK_T_70031',
+              recordedBy: 'Paystack',
+            },
+          ],
+          booking: { code: 'AC-3307', failedAttempts: 1, issuedAt: d('2026-06-03 12:01') },
+          sessions: {
+            total: 24,
+            bookings: Array.from({ length: 6 }, (_, i) => ({
+              id: `S-M${i}`,
+              at: d(`2026-0${6 + Math.floor(i / 2)}-1${i} 09:00`),
+              status: 'Attended' as const,
+            })),
+          },
+        },
+      ),
+      enrol(
+        'EN-1008',
+        'Thandiwe Nkosi',
+        'thandiwe.nkosi@example.co.za',
+        '+27 84 555 0121',
+        'Referral',
+        '2026-06-15 09:00',
+        'Active',
+        {
+          patientId: 'PT-2080',
+          quote: {
+            ref: 'QT-0301',
+            termMonths: 6,
+            amount: R(36000),
+            sessions: 24,
+            issuedAt: d('2026-06-16 10:00'),
+            suppliersChecked: true,
+          },
+          contract: { sentAt: d('2026-06-16 12:00'), signedAt: d('2026-06-17 09:00') },
+          invoice: {
+            ref: 'INV-AC-2044',
+            amount: R(36000),
+            issuedAt: d('2026-06-17 10:00'),
+            payLink: 'https://paystack.com/pay/ac-inv-2044',
+          },
+          payments: [
+            {
+              id: 'EP-05',
+              at: d('2026-06-17 12:00'),
+              method: 'Paystack',
+              amount: R(36000),
+              reference: 'PSK_T_70412',
+              recordedBy: 'Paystack',
+            },
+          ],
+          booking: { code: 'AC-9014', failedAttempts: 0, issuedAt: d('2026-06-17 12:01') },
+          sessions: {
+            total: 24,
+            bookings: Array.from({ length: 6 }, (_, i) => ({
+              id: `S-T${i}`,
+              at: d(`2026-0${7 + Math.floor(i / 3)}-1${i} 09:00`),
+              status: 'Attended' as const,
+            })),
+          },
+        },
+      ),
+    ],
+    supplierInvoices: [
+      {
+        id: 'SI-401',
+        supplier: 'Aspen',
+        ref: 'AS-INV-7781',
+        amount: R(1120),
+        received: d('2026-10-13 15:00'),
+        orderId: 'AW-10481',
+        status: 'In batch',
+        batchId: 'PB-21',
+      },
+      {
+        id: 'SI-402',
+        supplier: 'Clicks',
+        ref: 'CL-55102',
+        amount: R(480),
+        received: d('2026-10-13 16:00'),
+        orderId: 'AW-10479',
+        status: 'In batch',
+        batchId: 'PB-21',
+      },
+      {
+        id: 'SI-403',
+        supplier: 'Adcock',
+        ref: 'ADK-30219',
+        amount: R(940),
+        received: d('2026-10-14 09:00'),
+        status: 'Unmatched',
+      },
+      {
+        id: 'SI-404',
+        supplier: 'Aspen',
+        ref: 'AS-INV-7702',
+        amount: R(2050),
+        received: d('2026-10-06 10:00'),
+        orderId: 'AW-10455',
+        status: 'Paid',
+        batchId: 'PB-20',
+        zohoRef: 'ZB-BILL-3301',
+      },
+    ],
+    batches: [
+      {
+        id: 'PB-21',
+        invoiceIds: ['SI-401', 'SI-402'],
+        createdBy: 'Sipho Khumalo',
+        createdAt: d('2026-10-14 10:00'),
+        status: 'Awaiting release',
+      },
+      {
+        id: 'PB-20',
+        invoiceIds: ['SI-404'],
+        createdBy: 'Sipho Khumalo',
+        createdAt: d('2026-10-07 10:00'),
+        status: 'Released',
+        decidedBy: 'Justin Maguire',
+        decidedAt: d('2026-10-07 17:00'),
+      },
+    ],
+    cancellations: [
+      {
+        id: 'CX-301',
+        enrolmentId: 'EN-1007',
+        noticeAt: d('2026-10-09 09:30'),
+        channel: 'Email',
+        noticeText: 'I would like to cancel my coaching. I am relocating overseas next month.',
+        cpaApplies: true,
+        contractValue: R(36000),
+        usedValue: R(9000),
+        charge: 0,
+        status: 'Notice received',
+      },
+      {
+        id: 'CX-300',
+        enrolmentId: 'EN-1008',
+        noticeAt: d('2026-10-01 11:00'),
+        channel: 'Letter',
+        noticeText: 'Please cancel my programme for health reasons.',
+        cpaApplies: true,
+        contractValue: R(36000),
+        usedValue: R(9000),
+        charge: R(4500),
+        status: 'Awaiting approval',
+        preparedBy: 'Sipho Khumalo',
+      },
+    ],
+    dataRequests: [
+      {
+        id: 'DR-11',
+        patientId: 'PT-2040',
+        kind: 'Access',
+        received: d('2026-10-10 09:00'),
+        status: 'Open',
+      },
+      {
+        id: 'DR-10',
+        patientId: 'PT-2011',
+        kind: 'Deletion',
+        received: d('2026-10-02 09:00'),
+        status: 'Open',
+      },
+    ],
+    overrides: [],
+    settings: { supplierCheck: 'Before quote' },
     orderNotes: {},
     readNotifications: [],
   };

@@ -8,7 +8,6 @@ import type {
   AuditEntry,
   DashboardScope,
   Discount,
-  Marker,
   Member,
   PermAction,
   Product,
@@ -95,13 +94,13 @@ export function parseTrackingLink(input: string) {
 }
 
 export type Result = { ok: true; message?: string; id?: string } | { ok: false; error: string };
-const ok = (message?: string, id?: string): Result => ({ ok: true, message, id });
-const fail = (error: string): Result => ({ ok: false, error });
+export const ok = (message?: string, id?: string): Result => ({ ok: true, message, id });
+export const fail = (error: string): Result => ({ ok: false, error });
 
-const now = () => new Date().toISOString();
-const me = (s: AdminState) => s.members.find((m) => m.id === s.session?.memberId);
-const actor = (s: AdminState) => me(s)?.name ?? 'System';
-const nextId = (prefix: string, ids: string[], pad = 0) => {
+export const now = () => new Date().toISOString();
+export const me = (s: AdminState) => s.members.find((m) => m.id === s.session?.memberId);
+export const actor = (s: AdminState) => me(s)?.name ?? 'System';
+export const nextId = (prefix: string, ids: string[], pad = 0) => {
   const n = ids
     .map((i) => parseInt(i.replace(/\D/g, ''), 10))
     .filter((x) => !Number.isNaN(x))
@@ -109,14 +108,14 @@ const nextId = (prefix: string, ids: string[], pad = 0) => {
   return `${prefix}${String(n + 1).padStart(pad, '0')}`;
 };
 
-function mutate(fn: (draft: AdminState) => Result | void): Result {
+export function mutate(fn: (draft: AdminState) => Result | void): Result {
   const draft = structuredClone(getSnapshot());
   const res = fn(draft) ?? ok();
   if (res.ok) commit(draft);
   return res;
 }
 
-function log(
+export function log(
   s: AdminState,
   action: string,
   record: string,
@@ -187,7 +186,7 @@ function applyRefund(s: AdminState, r: Refund) {
   sendMessage(s, r.patientId, 'TPL-03', r.paymentId);
 }
 
-function sendMessage(s: AdminState, patientId: string, templateId: string, related: string) {
+export function sendMessage(s: AdminState, patientId: string, templateId: string, related: string) {
   const pt = s.patients.find((p) => p.id === patientId);
   const tpl = s.templates.find((t) => t.id === templateId);
   if (!pt || !tpl?.enabled) return;
@@ -255,27 +254,6 @@ export const admin = {
       list.unshift({ id: `N-${Date.now()}`, at: now(), by: actor(s), body: body.trim() });
       log(s, `Added a note to ${orderId}`, orderId);
       return ok('Note added');
-    });
-  },
-  markPacked(orderId: string): Result {
-    return mutate((s) => {
-      const o = s.orders.find((x) => x.id === orderId);
-      if (!o) return fail('Order not found.');
-      if (o.payment !== 'Paid') return fail('Only paid orders can be packed.');
-      if (o.fulfilment !== 'To pack')
-        return fail(`This order is already ${o.fulfilment.toLowerCase()}.`);
-      for (const it of o.items) {
-        const p = s.products.find((x) => x.id === it.productId);
-        if (p && p.stock < it.qty) return fail(`Not enough ${p.name} in stock (${p.stock} left).`);
-      }
-      for (const it of o.items) {
-        const p = s.products.find((x) => x.id === it.productId);
-        if (p) p.stock -= it.qty;
-      }
-      o.fulfilment = 'Packed';
-      o.packedAt = now();
-      log(s, `Marked ${orderId} as packed`, orderId);
-      return ok(`${orderId} is packed and ready to ship`);
     });
   },
   cancelOrder(orderId: string, reason: string, refund: boolean): Result {
@@ -750,28 +728,6 @@ export const admin = {
       sendMessage(s, rx.patientId, 'TPL-07', id);
       log(s, `Re-sent the quote for ${id}`, id);
       return ok('Quote sent to the patient again');
-    });
-  },
-
-  /* Lab results */
-  advanceLab(id: string, markers?: Marker[]): Result {
-    return mutate((s) => {
-      const l = s.labs.find((x) => x.id === id);
-      if (!l) return fail('Lab result not found.');
-      if (l.status === 'Ordered') {
-        l.status = 'Sample taken';
-        l.sampled = now();
-      } else if (l.status === 'Sample taken') {
-        if (!markers?.length) return fail('Add at least one marker.');
-        l.status = 'Resulted';
-        l.resulted = now();
-        l.markers = markers;
-      } else if (l.status === 'Resulted') {
-        l.status = 'Reviewed';
-        l.reviewedBy = actor(s);
-      } else return fail('This result is already reviewed.');
-      log(s, `Moved ${id} to ${l.status.toLowerCase()}`, id);
-      return ok(`Marked as ${l.status.toLowerCase()}`);
     });
   },
 
